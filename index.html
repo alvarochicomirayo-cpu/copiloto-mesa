@@ -50,7 +50,7 @@ button{cursor:pointer}
 
 /* ---------- Pestañas ---------- */
 .wrap{max-width:1280px;margin:0 auto;padding:20px max(16px,3vw) 40px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .tab{border:2px solid transparent;background:var(--white);border-radius:var(--radius);
   padding:18px 20px;display:flex;align-items:center;gap:14px;text-align:left;
   font-weight:700;font-size:1.1rem;color:var(--navy);box-shadow:var(--shadow);
@@ -336,10 +336,66 @@ footer{max-width:1280px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:.7r
   max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- Fondos de Inversión ---------- */
+.fl-t{font-weight:600;font-size:.88rem;margin-bottom:6px;color:var(--navy)}
+.seg.perfil button{gap:2px;padding:10px 6px;text-align:center;line-height:1.2}
+.seg.perfil small{font-weight:600;font-size:.72rem;opacity:.8}
+.perfil-txt{font-size:.75rem;color:var(--muted);margin:-8px 0 16px}
+.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.k3 .v{font-size:1.7rem}
+.kpi.loss{background:var(--red-soft);color:#8E2525}
+.legal{margin:0;border:1.5px solid var(--line);border-left:4px solid var(--amber);background:#FFFDF7;
+  border-radius:0 12px 12px 0;padding:10px 14px;font-size:.72rem;color:#4A5A70;line-height:1.45}
+.legal b{color:var(--navy)}
+.fchart{width:100%;min-height:200px}
+.fchart svg{display:block;width:100%;height:auto}
+.fchart .gl{stroke:var(--line);stroke-width:1}
+.fchart text{fill:var(--muted);font-size:11px;font-family:inherit;font-variant-numeric:tabular-nums}
+.fchart .yl{text-anchor:end}
+.fchart .xl{text-anchor:middle}
+.fchart .xl.end{text-anchor:end}
+.fchart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.fchart .ln-fund{stroke:var(--teal);stroke-width:3.5}
+.fchart .ln-ap{stroke:var(--blue);stroke-dasharray:6 5}
+.fchart .ln-idle{stroke:var(--red)}
+.fchart .ar-fund{fill:var(--teal);opacity:.12}
+.fchart .pt-fund{fill:var(--teal)} .fchart .pt-ap{fill:var(--blue)} .fchart .pt-idle{fill:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 6px;font-size:.78rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:4px;border-radius:2px;flex:none}
+.legend b{font-variant-numeric:tabular-nums}
+.lg-fund{background:var(--teal)}
+.lg-ap{background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 10px)}
+.lg-idle{background:var(--red)}
+.ytab-wrap{max-height:260px;overflow:auto}
+.ytab{width:100%;border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums;margin-top:8px;color:var(--ink)}
+.ytab th,.ytab td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.ytab th:first-child,.ytab td:first-child{text-align:left}
+.ytab th{color:var(--muted);font-weight:700;position:sticky;top:0;background:var(--white)}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:st}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--blue-soft);border-radius:12px;padding:12px 14px;
+  font-size:.92rem;line-height:1.45}
+.steps li::before{counter-increment:st;content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;
+  background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.85rem}
+.steps li.empty::before{display:none}
+.steps .k{display:block;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
+.copy-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.copy-row .btn-sec{padding:14px 12px;font-size:.95rem;border-radius:14px}
+.vt-h{margin:26px 0 12px;font-size:1.1rem;color:var(--navy)}
+.vt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vt-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:8px}
+.vt-card .vi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--teal-soft);color:#027A7A}
+.vt-card h3{margin:0;font-size:.98rem;color:var(--navy)}
+.vt-card p{margin:0;font-size:.85rem;color:#3B4A5F;line-height:1.45}
+.vt-card .mini{font-size:.72rem;color:var(--muted);margin-top:auto}
+@media (max-width:1000px){ .vt{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px){ .vt,.copy-row{grid-template-columns:1fr} .k3 .v{font-size:1.8rem} }
+
 /* ---------- Responsive ---------- */
 .grid>*,.out>*{min-width:0}
 @media (max-width:1000px){
   .grid{grid-template-columns:minmax(0,1fr)}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tab{padding:14px;font-size:.95rem;gap:10px}
   .tab .ico{width:40px;height:40px}
 }
@@ -497,6 +553,10 @@ pin.focus();
     <button class="tab" role="tab" id="t-docs" aria-selected="false" aria-controls="tab-docs">
       <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M10 12.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.3M12 17.5h0"/></svg></span>
       <span>Condiciones y Dudas<small id="t-docs-sub">Carga tus condiciones y resuelve dudas</small></span>
+    </button>
+    <button class="tab" role="tab" id="t-fund" aria-selected="false" aria-controls="tab-fund">
+      <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/></svg></span>
+      <span>Fondos de Inversión<small>Ahorro e inversión periódica</small></span>
     </button>
   </div>
 
@@ -716,6 +776,82 @@ pin.focus();
       </div>
     </div>
   </section>
+
+  <!-- ===================== PESTAÑA 4 · FONDOS ===================== -->
+  <section id="tab-fund" role="tabpanel" aria-labelledby="t-fund" hidden>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head"><div><h2>Simulador de ahorro e inversión periódica</h2><p class="lead">Sin datos personales. Solo importes e hipótesis.</p></div></div>
+        <div class="field" data-f="i_capital"></div>
+        <div class="field" data-f="i_aport"></div>
+        <div class="field" data-f="i_anios"></div>
+        <div class="fl-t" id="i_perfil_lbl">Perfil orientativo</div>
+        <div class="seg perfil" role="group" aria-labelledby="i_perfil_lbl">
+          <button type="button" data-perfil="conservador" aria-pressed="false">Conservador<small>Monetario · 2,5 %</small></button>
+          <button type="button" data-perfil="moderado" aria-pressed="true">Moderado<small>Mixto · 4,5 %</small></button>
+          <button type="button" data-perfil="dinamico" aria-pressed="false">Dinámico<small>Renta variable · 7 %</small></button>
+        </div>
+        <p class="perfil-txt" id="i_perfil_txt"></p>
+        <div class="field" data-f="i_rent"></div>
+        <div class="field" data-f="i_infl"></div>
+      </div>
+
+      <div class="out">
+        <div class="kpis k3">
+          <div class="kpi loss"><span class="l">Si lo dejas parado en cuenta</span><span class="v" id="i_o_idle">0 €</span><span class="s" id="i_o_idle_s">en euros de hoy</span></div>
+          <div class="kpi light"><span class="l">Total aportado por ti</span><span class="v" id="i_o_ap">0 €</span><span class="s" id="i_o_ap_s"></span></div>
+          <div class="kpi teal"><span class="l">Capital estimado en Fondo</span><span class="v" id="i_o_fund">0 €</span><span class="s" id="i_o_fund_s"></span></div>
+        </div>
+        <p class="legal" role="note"><b>Simulación orientativa, sin valor contractual.</b> Los cálculos se basan en hipótesis de rentabilidad e inflación constantes y no son una previsión ni una recomendación personalizada. <b>Rentabilidades pasadas no garantizan rentabilidades futuras.</b> La inversión en fondos conlleva riesgos, incluida la posible pérdida del capital invertido. No se descuentan comisiones ni impuestos. Antes de invertir: test de idoneidad o conveniencia (MiFID II) y documento de datos fundamentales (DFI) de cada fondo.</p>
+        <div class="card">
+          <h3>Evolución año a año</h3>
+          <div class="fchart" id="i_chart"></div>
+          <div class="legend" id="i_leg"></div>
+          <details class="mail"><summary>Ver la tabla año a año</summary>
+            <div class="ytab-wrap"><table class="ytab"><thead><tr><th>Año</th><th>Aportado</th><th>Parado (€ de hoy)</th><th>Fondo estimado</th></tr></thead><tbody id="i_tbody"></tbody></table></div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>Guion de mesa en 3 pasos</h2>
+          <p class="lead">Se adapta automáticamente a los números de la simulación.</p>
+          <ol class="steps" id="i_steps"></ol>
+          <div class="copy-row">
+            <button class="btn-copy" id="i_copySum"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copiar resumen</button>
+            <button class="btn-sec" id="i_copyMail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Copiar borrador de correo</button>
+          </div>
+          <details class="mail"><summary>Ver el borrador del correo</summary><pre id="i_mail"></pre></details>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="vt-h">Ventajas del fondo para explicar en mesa</h2>
+    <div class="vt">
+      <div class="vt-card">
+        <span class="vi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></span>
+        <h3>Diferimiento fiscal</h3>
+        <p>Puede traspasar su dinero de un fondo a otro <b>sin tributar</b>. Solo paga impuestos por la <b>plusvalía</b> cuando reembolsa (vende) definitivamente.</p>
+        <p class="mini">Régimen de traspasos para personas físicas residentes en España, según la normativa fiscal vigente.</p>
+      </div>
+      <div class="vt-card">
+        <span class="vi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
+        <h3>Diversificación y gestión profesional</h3>
+        <p>Con importes reducidos accede a <b>cientos de valores y mercados globales</b>, seleccionados y vigilados por un equipo gestor profesional.</p>
+        <p class="mini">Repartir la inversión reduce el impacto de que un solo valor vaya mal.</p>
+      </div>
+      <div class="vt-card">
+        <span class="vi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></span>
+        <h3>Flexibilidad y liquidez</h3>
+        <p>Puede <b>aumentar, reducir o pausar</b> la aportación periódica sin penalización y solicitar el reembolso cualquier día hábil (<b>liquidez diaria</b>).</p>
+        <p class="mini">El abono suele tardar pocos días. Consulte en el folleto posibles comisiones de reembolso.</p>
+      </div>
+      <div class="vt-card">
+        <span class="vi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4-6 4 3 4-7 6 9"/><path d="M3 20h18"/></svg></span>
+        <h3>Efecto promediado</h3>
+        <p>Al invertir la misma cantidad cada mes, compra <b>más participaciones cuando el mercado baja</b> y menos cuando sube: las caídas se suavizan en su precio medio.</p>
+        <p class="mini">Ej.: 100 €/mes a precios de 10 €, 8 € y 10 € → 32,5 participaciones a un coste medio de 9,23 € (precio medio del periodo: 9,33 €).</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -762,7 +898,13 @@ var F = {
   a_prima:{label:'Prima mensual de la póliza',min:0,max:300,step:1,unit:'€/mes',ex:32},
 
   c_actual:{label:'Prima anual actual',min:0,max:3000,step:5,unit:'€/año',ex:265},
-  c_prop:{label:'Prima anual propuesta',min:0,max:3000,step:5,unit:'€/año',ex:319}
+  c_prop:{label:'Prima anual propuesta',min:0,max:3000,step:5,unit:'€/año',ex:319},
+
+  i_capital:{label:'Capital inicial',min:0,max:500000,step:500,unit:'€',ex:10000,reset:10000},
+  i_aport:{label:'Aportación mensual',min:0,max:3000,step:10,unit:'€/mes',ex:200,reset:200},
+  i_anios:{label:'Horizonte temporal',min:1,max:30,step:1,unit:'años',ex:10,reset:10},
+  i_rent:{label:'Rentabilidad anual estimada (hipótesis)',min:0,max:12,step:0.1,unit:'% anual',ex:4.5,reset:4.5,hint:'Se autorrellena al elegir un perfil; puede ajustarla a mano.'},
+  i_infl:{label:'Inflación anual estimada',min:0,max:8,step:0.1,unit:'% anual',ex:2.5,reset:2.5,hint:'Objetivo de inflación del BCE: 2 %'}
 };
 
 function buildField(el){
@@ -1066,12 +1208,13 @@ $('copyBtn').addEventListener('click',function(){
 });
 
 /* ---------- Navegación ---------- */
-var TABS=['calc','comp','docs'];
+var TABS=['calc','comp','docs','fund'];
 function showTab(which){
   TABS.forEach(function(t){
     $('t-'+t).setAttribute('aria-selected',t===which?'true':'false');
     $('tab-'+t).hidden = t!==which;
   });
+  if(which==='fund') renderFund(); // el gráfico necesita el ancho real del panel visible
 }
 TABS.forEach(function(t){ $('t-'+t).addEventListener('click',function(){ showTab(t); }); });
 function showSub(s){
@@ -2097,7 +2240,204 @@ $('kbSample').addEventListener('click',function(){
 renderKB();
 initDB();
 
-function renderAll(){ renderHogar(); renderFamilia(); renderAutonomo(); renderComp(); }
+/* =====================================================================
+   PESTAÑA 4 · Fondos de Inversión (simulador orientativo)
+   Sin datos personales ni nombres de fondos o gestoras. No usa IndexedDB:
+   todo vive en memoria y «Nuevo cliente» vuelve a los valores por defecto.
+   ===================================================================== */
+var PERFILES={
+  conservador:{n:'Conservador / Monetario',r:2.5},
+  moderado:{n:'Moderado / Mixto',r:4.5},
+  dinamico:{n:'Dinámico / Renta Variable',r:7}
+};
+var NFP=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+function pct(n){ return clean(NFP.format(n)); }
+function perfilDe(r){
+  for(var k in PERFILES){ if(Math.abs(PERFILES[k].r-r)<0.001) return k; }
+  return '';
+}
+document.querySelectorAll('[data-perfil]').forEach(function(b){
+  b.addEventListener('click',function(){ setVal('i_rent',PERFILES[b.getAttribute('data-perfil')].r); renderAll(); });
+});
+
+/* Interés compuesto mensual con el tipo mensual equivalente a la rentabilidad anual
+   (así un 4,5 % anual es exactamente un 4,5 % al cabo de 12 meses). Aportación a final de mes.
+   «Parado en cuenta»: lo aportado, sin rentabilidad, expresado en euros de hoy (÷ inflación acumulada). */
+function simFondo(C,A,N,R,P){
+  var i=Math.pow(1+R/100,1/12)-1, v=C, ap=C, rows=[{y:0,ap:C,idle:C,fund:C,real:C}];
+  for(var m=1;m<=N*12;m++){
+    v=v*(1+i)+A; ap+=A;
+    if(m%12===0){ var y=m/12, def=Math.pow(1+P/100,y); rows.push({y:y,ap:ap,idle:ap/def,fund:v,real:v/def}); }
+  }
+  return rows;
+}
+function fondoDatos(){
+  var C=val('i_capital'), A=val('i_aport'), N=Math.round(Math.min(30,Math.max(1,val('i_anios')||1))),
+      R=Math.min(30,val('i_rent')), P=Math.min(30,val('i_infl')), rows=simFondo(C,A,N,R,P),
+      f=rows[rows.length-1], k=perfilDe(R);
+  return {C:C,A:A,N:N,R:R,P:P,rows:rows,ap:f.ap,idle:f.idle,perd:f.ap-f.idle,fund:f.fund,real:f.real,
+          ben:f.fund-f.ap,k:k,perfil:k?PERFILES[k].n:'Personalizado',vacio:!C&&!A};
+}
+function anios(n){ return n+(n===1?' año':' años'); }
+
+var fundRows=[], fundSum='', fundMail='';
+var AVISO_FONDOS='Simulación orientativa y sin valor contractual, basada en hipótesis de rentabilidad e inflación constantes; no es una previsión ni una recomendación personalizada. Rentabilidades pasadas no garantizan rentabilidades futuras. La inversión en fondos conlleva riesgos, incluida la posible pérdida del capital invertido. Los importes no descuentan comisiones ni impuestos.';
+
+function renderFund(){
+  var D=fondoDatos();
+  document.querySelectorAll('[data-perfil]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-perfil')===D.k?'true':'false'); });
+  $('i_perfil_txt').textContent = D.k
+    ? 'Rentabilidad de referencia del perfil '+D.perfil+': '+pct(D.R)+' % anual (hipótesis, no garantizada).'
+    : 'Rentabilidad personalizada: '+pct(D.R)+' % anual (hipótesis, no garantizada).';
+
+  $('i_o_idle').textContent=eur(D.idle);
+  $('i_o_idle_s').textContent = D.vacio ? 'en euros de hoy'
+    : D.perd>=0.5 ? 'en euros de hoy: pierde '+eur(D.perd)+' de poder adquisitivo (−'+num1(D.perd/D.ap*100)+' %)'
+    : 'sin inflación conserva su valor, pero no genera rentabilidad';
+  $('i_o_ap').textContent=eur(D.ap);
+  $('i_o_ap_s').textContent=eur(D.C)+' iniciales + '+eur(D.A)+'/mes × '+NF0.format(D.N*12)+' meses';
+  $('i_o_fund').textContent=eur(D.fund);
+  $('i_o_fund_s').textContent = D.vacio ? 'con interés compuesto mensual'
+    : '+'+eur(D.ben)+' de beneficio estimado (antes de impuestos) · ≈ '+eur(D.real)+' de hoy';
+
+  fundRows=D.rows; drawFund();
+  $('i_leg').innerHTML=
+    '<span><i class="lg-fund"></i>Capital estimado en fondo <b>'+eur(D.fund)+'</b></span>'+
+    '<span><i class="lg-ap"></i>Capital aportado <b>'+eur(D.ap)+'</b></span>'+
+    '<span><i class="lg-idle"></i>Parado en cuenta (€ de hoy) <b>'+eur(D.idle)+'</b></span>';
+  $('i_tbody').innerHTML=D.rows.map(function(r){
+    return '<tr><td>'+r.y+'</td><td>'+eur(r.ap)+'</td><td>'+eur(r.idle)+'</td><td>'+eur(r.fund)+'</td></tr>';
+  }).join('');
+
+  var P=pasosFondo(D);
+  $('i_steps').innerHTML = P ? P.map(function(p){ return '<li><div><span class="k">'+p.k+'</span>'+p.t+'</div></li>'; }).join('')
+    : '<li class="empty">Introduzca el capital inicial o la aportación mensual para generar el guion.</li>';
+  fundSum = P ? resumenFondo(D,P) : '';
+  fundMail = P ? correoFondo(D) : '';
+  $('i_mail').textContent=fundMail;
+}
+
+function pasosFondo(D){
+  if(D.vacio) return null;
+  var s1 = D.P>0
+    ? 'Si mantiene <b>'+eur(D.ap)+'</b> en cuenta sin rentabilidad durante <b>'+anios(D.N)+'</b>, con una inflación media del '+pct(D.P)+' %, ese dinero equivaldría a unos <b>'+eur(D.idle)+' de hoy</b>: pierde <b>'+eur(D.perd)+'</b> de poder de compra sin darse cuenta.'
+    : 'Aunque la inflación fuese del 0 %, el dinero en cuenta conserva su valor nominal pero, durante '+anios(D.N)+', no le genera ninguna rentabilidad.';
+  var s2;
+  if(D.C>0&&D.A>0) s2='Le propongo combinar un capital inicial de <b>'+eur(D.C)+'</b> con una aportación periódica de <b>'+eur(D.A)+' al mes</b>, que puede modificar o pausar cuando lo necesite.';
+  else if(D.C>0) s2='Le propongo invertir un capital inicial de <b>'+eur(D.C)+'</b> y valorar una aportación mensual, aunque sea pequeña, para promediar el precio de entrada.';
+  else s2='Le propongo empezar sin capital inicial, con una aportación periódica de <b>'+eur(D.A)+' al mes</b>, que puede modificar o pausar cuando lo necesite.';
+  s2+=' Con una hipótesis de rentabilidad del <b>'+pct(D.R)+' % anual</b>, en '+anios(D.N)+' el capital estimado sería de <b>'+eur(D.fund)+'</b> frente a '+eur(D.ap)+' aportados: <b>+'+eur(D.ben)+'</b> antes de impuestos.';
+  var s3='¿Le parece que completemos ahora el <b>test de idoneidad (perfil inversor MiFID)</b>? Así confirmamos su horizonte, su experiencia y su tolerancia a las caídas, y definimos juntos la estrategia adecuada a su perfil real'+
+    (D.k?' (el perfil '+D.perfil+' de esta simulación es solo orientativo)':'')+'.';
+  return [{k:'Impacto de la liquidez ociosa',t:s1},{k:'Propuesta práctica',t:s2},{k:'Pregunta de cierre',t:s3}];
+}
+function plano(h){ return h.replace(/<[^>]+>/g,''); }
+
+function resumenFondo(D,P){
+  var L=[];
+  L.push('SIMULACIÓN ORIENTATIVA · FONDOS DE INVERSIÓN');
+  L.push('Hipótesis: capital inicial '+eur(D.C)+' · aportación '+eur(D.A)+'/mes · '+anios(D.N)+' · rentabilidad '+pct(D.R)+' % anual (perfil orientativo: '+D.perfil+') · inflación '+pct(D.P)+' % anual');
+  L.push('');
+  L.push('- Si lo deja parado en cuenta: '+eur(D.idle)+' en euros de hoy (pierde '+eur(Math.max(0,D.perd))+' de poder adquisitivo)');
+  L.push('- Total aportado: '+eur(D.ap));
+  L.push('- Capital estimado en fondo: '+eur(D.fund)+' (+'+eur(D.ben)+' antes de impuestos; ≈ '+eur(D.real)+' en euros de hoy)');
+  L.push('');
+  L.push('GUION DE MESA');
+  P.forEach(function(p,i){ L.push((i+1)+'. '+p.k+': '+plano(p.t)); });
+  L.push('');
+  L.push(AVISO_FONDOS);
+  return L.join('\n');
+}
+function correoFondo(D){
+  var L=[];
+  L.push('Asunto: Resumen de la simulación de ahorro e inversión periódica');
+  L.push('');
+  L.push('Estimado/a [Nombre del cliente]:');
+  L.push('');
+  L.push('Gracias por su tiempo en nuestra reunión. Le resumo la simulación orientativa que revisamos para su ahorro.');
+  L.push('');
+  L.push('HIPÓTESIS DE LA SIMULACIÓN');
+  L.push('- Capital inicial: '+eur(D.C));
+  L.push('- Aportación mensual: '+eur(D.A));
+  L.push('- Horizonte: '+anios(D.N));
+  L.push('- Rentabilidad anual supuesta: '+pct(D.R)+' % (perfil orientativo: '+D.perfil+')');
+  L.push('- Inflación anual supuesta: '+pct(D.P)+' %');
+  L.push('');
+  L.push('RESULTADOS ESTIMADOS');
+  L.push('- Total aportado: '+eur(D.ap)+'.');
+  if(D.perd>=0.5) L.push('- Si ese dinero permanece en cuenta sin rentabilidad, equivaldría a unos '+eur(D.idle)+' de hoy: una pérdida de poder adquisitivo de '+eur(D.perd)+'.');
+  else L.push('- Si ese dinero permanece en cuenta, conserva su valor nominal pero no genera rentabilidad.');
+  L.push('- Capital estimado en el fondo: '+eur(D.fund)+', con un rendimiento estimado de '+eur(D.ben)+' antes de impuestos (unos '+eur(D.real)+' en euros de hoy).');
+  L.push('');
+  L.push('POR QUÉ UN FONDO DE INVERSIÓN');
+  L.push('- Diferimiento fiscal: puede traspasar entre fondos sin tributar; solo tributa la plusvalía cuando reembolsa definitivamente (personas físicas residentes en España, según la normativa vigente).');
+  L.push('- Diversificación y gestión profesional: acceso a mercados globales desde importes reducidos.');
+  L.push('- Flexibilidad y liquidez: puede modificar o pausar las aportaciones periódicas sin penalización y solicitar el reembolso cualquier día hábil.');
+  L.push('- Efecto promediado: al invertir cada mes, compra más participaciones cuando el mercado baja, lo que suaviza el efecto de las caídas.');
+  L.push('');
+  L.push('PRÓXIMO PASO');
+  L.push('Para poder recomendarle una estrategia concreta es necesario completar el test de idoneidad (MiFID), que permite conocer su perfil inversor, su experiencia y su tolerancia al riesgo. Si le parece bien, podemos realizarlo en una breve cita: [proponer fecha y hora].');
+  L.push('');
+  L.push('IMPORTANTE');
+  L.push(AVISO_FONDOS+' Antes de cualquier decisión le facilitaré el documento de datos fundamentales (DFI) y el folleto de cada fondo para que pueda revisarlos con calma.');
+  L.push('');
+  L.push('Quedo a su disposición para cualquier duda.');
+  L.push('');
+  L.push('Un cordial saludo,');
+  L.push('[Nombre del gestor]');
+  return L.join('\n');
+}
+
+/* --- Gráfico SVG puro (sin librerías): se redibuja al ancho real para que el texto no se encoja --- */
+function niceStep(raw){
+  var p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), n=raw/p;
+  return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;
+}
+function kEur(v){ return v>=1e6 ? num1(v/1e6)+' M€' : v>=1e4 ? NF0.format(Math.round(v/1000))+' mil €' : NF0.format(Math.round(v))+' €'; }
+function drawFund(){
+  var box=$('i_chart'), rows=fundRows, W=box.clientWidth;
+  if(!W||!rows.length) return;                       // pestaña oculta: se dibuja al mostrarla
+  var max=0; rows.forEach(function(r){ max=Math.max(max,r.fund,r.ap); });
+  if(max<=0){ box.innerHTML='<p class="ans-empty">Introduzca el capital inicial o la aportación mensual.</p>'; return; }
+  var narrow=W<520, H=narrow?220:270, L=narrow?60:68, Rp=12, T=12, B=26, N=rows.length-1;
+  var step=niceStep(max/4), top=Math.ceil(max/step-1e-9)*step;
+  function X(i){ return (L+(W-L-Rp)*i/N).toFixed(1); }
+  function Y(v){ return (T+(H-T-B)*(1-v/top)).toFixed(1); }
+  function path(key){ return rows.map(function(r,i){ return (i?'L':'M')+X(i)+' '+Y(r[key]); }).join(''); }
+  var s='';
+  for(var v=0; v<=top+step/1e6; v+=step){
+    s+='<line class="gl" x1="'+L+'" x2="'+(W-Rp)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/>'+
+       '<text class="yl" x="'+(L-8)+'" y="'+(+Y(v)+4)+'">'+kEur(v)+'</text>';
+  }
+  var sx=Math.max(1,Math.ceil(N/(narrow?5:10)));
+  for(var i=0;i<=N;i++){
+    var last=i===N;
+    if(!last && (i%sx!==0 || (W-L-Rp)*(N-i)/N<44)) continue; // deja sitio a la etiqueta final «N años»
+    s+='<text class="xl'+(last?' end':'')+'" x="'+X(i)+'" y="'+(H-6)+'">'+(last?anios(i):i)+'</text>';
+  }
+  s+='<path class="ar-fund" d="'+path('fund')+'L'+X(N)+' '+Y(0)+'L'+X(0)+' '+Y(0)+'Z"/>'+
+     '<path class="ln ln-idle" d="'+path('idle')+'"/>'+
+     '<path class="ln ln-ap" d="'+path('ap')+'"/>'+
+     '<path class="ln ln-fund" d="'+path('fund')+'"/>';
+  var f=rows[N];
+  s+='<circle class="pt-idle" cx="'+X(N)+'" cy="'+Y(f.idle)+'" r="4.5"/>'+
+     '<circle class="pt-ap" cx="'+X(N)+'" cy="'+Y(f.ap)+'" r="4.5"/>'+
+     '<circle class="pt-fund" cx="'+X(N)+'" cy="'+Y(f.fund)+'" r="5.5"/>';
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Evolución en '+anios(N)+
+    ': capital estimado en fondo '+eur(f.fund)+', capital aportado '+eur(f.ap)+', dinero parado en cuenta '+eur(f.idle)+' en euros de hoy">'+s+'</svg>';
+}
+var rzT; window.addEventListener('resize',function(){ clearTimeout(rzT); rzT=setTimeout(drawFund,150); });
+
+$('i_copySum').addEventListener('click',function(){
+  if(!fundSum){ toast('Introduce primero el capital inicial o la aportación.'); return; }
+  copyText(fundSum,'Resumen copiado. Pégalo en tus notas de la reunión.','No se pudo copiar el resumen.');
+});
+$('i_copyMail').addEventListener('click',function(){
+  if(!fundMail){ toast('Introduce primero el capital inicial o la aportación.'); return; }
+  copyText(fundMail,'Borrador copiado. Pégalo en el correo corporativo.','No se pudo copiar: abre «Ver el borrador del correo» y cópialo a mano.');
+});
+
+function renderAll(){ renderHogar(); renderFamilia(); renderAutonomo(); renderComp(); renderFund(); }
 
 /* Al volver con "Atrás", el navegador podría restaurar valores: se limpian (privacidad) */
 window.addEventListener('pageshow',function(e){ if(e.persisted) resetAll(); });
