@@ -1,0 +1,2108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Bloquea cualquier conexión externa: la app funciona 100% offline y no envía datos -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Copiloto Seguros</title>
+<style>
+:root{
+  --navy:#072146; --navy-2:#0B2D5C; --blue:#1464A5; --blue-soft:#E7F0F9;
+  --teal:#02A5A5; --teal-soft:#E0F5F5; --white:#FFFFFF;
+  --bg:#EEF2F7; --ink:#0D1B2E; --muted:#5A6B82; --line:#D6DEE8;
+  --red:#D23F3F; --red-soft:#FCEBEB; --amber:#E39A0B; --amber-soft:#FDF3DF;
+  --green:#14996B; --green-soft:#E2F5EE;
+  --radius:18px; --shadow:0 2px 4px rgba(7,33,70,.05),0 10px 30px rgba(7,33,70,.08);
+  --fs:18px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
+  line-height:1.4;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ---------- Cabecera ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;
+  display:flex;align-items:center;gap:16px;padding:12px max(16px,3vw);
+  box-shadow:0 4px 18px rgba(0,0,0,.18)}
+/* La marca nunca puede encogerse por debajo de su palabra más larga: el título
+   puede partirse en dos líneas, pero jamás recortarse ni pisar el botón. */
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 auto}
+.brand svg{flex:none}
+.brand-txt{min-width:min-content}
+.brand-t{font-weight:700;font-size:1.15rem;letter-spacing:.01em;line-height:1.15}
+.brand-s{font-size:.72rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.btn-ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;
+  border-radius:10px;padding:8px 12px;font-weight:600;font-size:.85rem}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.btn-reset{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:12px 18px;
+  font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(2,165,165,.4);transition:transform .12s ease,background .15s}
+.btn-reset:hover{background:#019393}
+.btn-reset:active{transform:scale(.97)}
+
+/* ---------- Pestañas ---------- */
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.tab{border:2px solid transparent;background:var(--white);border-radius:var(--radius);
+  padding:18px 20px;display:flex;align-items:center;gap:14px;text-align:left;
+  font-weight:700;font-size:1.1rem;color:var(--navy);box-shadow:var(--shadow);
+  transition:transform .12s ease,border-color .15s,background .15s}
+.tab:active{transform:scale(.99)}
+.tab small{display:block;font-weight:500;font-size:.75rem;color:var(--muted);margin-top:2px}
+.tab .ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  background:var(--blue-soft);color:var(--blue)}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab[aria-selected="true"] small{color:rgba(255,255,255,.75)}
+.tab[aria-selected="true"] .ico{background:var(--teal);color:#fff}
+
+.sub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.subbtn{background:var(--white);border:2px solid var(--line);border-radius:14px;padding:14px 16px;
+  font-weight:700;color:var(--navy);display:flex;align-items:center;gap:10px;font-size:.95rem;text-align:left;
+  transition:border-color .15s,background .15s,transform .12s ease}
+.subbtn:active{transform:scale(.98)}
+.subbtn .dot{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:var(--blue-soft);color:var(--blue);flex:none}
+.subbtn[aria-selected="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.subbtn[aria-selected="true"] .dot{background:var(--blue);color:#fff}
+
+.panel[hidden],section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card h2{margin:0 0 4px;font-size:1.15rem;color:var(--navy)}
+.card .lead{margin:0 0 18px;color:var(--muted);font-size:.85rem}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.btn-link{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;
+  color:var(--blue);font-weight:600;font-size:.75rem;white-space:nowrap}
+.btn-link:hover{background:var(--blue-soft)}
+
+/* ---------- Campos ---------- */
+.field{margin-bottom:18px}
+.field label.fl{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:var(--navy)}
+.frow{display:flex;align-items:center;gap:12px}
+.numbox{flex:none;display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;
+  background:#fff;padding:0 10px 0 0;width:9.2em;transition:border-color .15s}
+.numbox:focus-within{border-color:var(--blue)}
+.numbox input{border:0;outline:0;width:100%;min-width:0;padding:10px 4px 10px 12px;text-align:right;
+  font-weight:700;font-size:1rem;background:transparent;font-variant-numeric:tabular-nums}
+.numbox span{color:var(--muted);font-weight:600;font-size:.85rem;white-space:nowrap}
+.hint{font-size:.72rem;color:var(--muted);margin-top:4px}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;background:transparent;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;
+  background:linear-gradient(to right,var(--blue) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:3px solid var(--blue);margin-top:-9px;box-shadow:0 2px 6px rgba(7,33,70,.25)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;
+  border:3px solid var(--blue);box-shadow:0 2px 6px rgba(7,33,70,.25)}
+input[type=range]:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+
+/* ---------- Resultados ---------- */
+.out{display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpi{border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .l{font-size:.8rem;font-weight:600;opacity:.9}
+.kpi .v{font-size:2.1rem;font-weight:800;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .s{font-size:.8rem;opacity:.85}
+.kpi.navy{background:var(--navy);color:#fff}
+.kpi.teal{background:var(--teal);color:#fff}
+.kpi.light{background:var(--blue-soft);color:var(--navy)}
+
+.out h3{margin:0 0 14px;font-size:.95rem;color:var(--navy)}
+.cols{display:flex;align-items:flex-end;justify-content:space-around;gap:16px;height:250px;
+  padding:0 4px;border-bottom:2px solid var(--line)}
+.col{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;min-width:0}
+.col-val{font-weight:800;font-size:1.05rem;margin-bottom:6px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.col-bar{width:100%;border-radius:10px 10px 0 0;min-height:3px;height:0;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.col-labs{display:flex;justify-content:space-around;gap:16px;padding:8px 4px 0}
+.col-lab{flex:1;max-width:160px;text-align:center;font-size:.78rem;font-weight:600;color:var(--muted);min-width:0}
+.c-red{background:var(--red)} .c-amber{background:var(--amber)} .c-teal{background:var(--teal)}
+.c-blue{background:var(--blue)} .c-grey{background:#A9B6C7}
+
+.banner{border-radius:14px;padding:16px 18px;font-size:1rem;font-weight:600;display:flex;gap:12px;align-items:flex-start}
+.banner svg{flex:none;margin-top:2px}
+.banner.ok{background:var(--green-soft);color:#0B5E42}
+.banner.warn{background:var(--amber-soft);color:#7A5205}
+.banner.bad{background:var(--red-soft);color:#8E2525}
+.banner.info{background:var(--blue-soft);color:var(--navy)}
+.banner b{font-weight:800}
+.note{font-size:.7rem;color:var(--muted);margin:0}
+
+/* Semáforo */
+.sema{position:relative;margin:14px 0 4px}
+.sema-track{display:flex;height:22px;border-radius:12px;overflow:hidden}
+.sema-track div{height:100%}
+.sema-marker{position:absolute;top:-8px;width:6px;height:38px;border-radius:4px;background:var(--navy);
+  box-shadow:0 0 0 3px #fff;transform:translateX(-50%);transition:left .45s cubic-bezier(.2,.8,.2,1)}
+.sema-scale{position:relative;height:1.3em;font-size:.72rem;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.sema-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sema-scale span:first-child{transform:none}
+.sema-scale span:last-child{transform:translateX(-100%)}
+.big-status{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big-status .num{font-size:3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.8rem}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.amber{background:var(--amber-soft);color:#9A6704}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.grey{background:#EEF1F5;color:var(--muted)}
+.pill.teal{background:#DDF4F4;color:#027A7A}
+.pill.blue{background:#E3EEF8;color:var(--blue)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.dbstat{display:flex;align-items:center;gap:8px;margin:14px 0 2px;font-size:.82rem;font-weight:600;color:var(--navy)}
+.dbstat .dot{width:10px;height:10px;border-radius:50%;background:#9AA7B6;flex:none}
+.dbstat.on .dot{background:#02A5A5;box-shadow:0 0 0 3px #DDF4F4}
+.dbstat.off .dot{background:#C0392B}
+.dbstat.off{color:#9A3324}
+.io-row{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 12px}
+.io-row .btn-link{font-size:.8rem;cursor:pointer}
+details.learn{margin:12px 0 4px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#FAFCFE}
+details.learn summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:.88rem}
+details.learn summary span{font-weight:500;color:var(--muted)}
+.lrn-h{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}
+.lrn-list{list-style:none;margin:0;padding:0}
+.lrn-list li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.lrn-list li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.lrn-list small{color:var(--muted)}
+.learn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.lb-t{font-size:.8rem;color:var(--muted);font-weight:600}
+.btn-learn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.8rem;cursor:pointer}
+.btn-learn:hover{border-color:var(--blue);color:var(--blue)}
+.btn-learn.ok{border-color:#02A5A5;color:#027A7A}
+.btn-learn[disabled]{background:#DDF4F4;cursor:default}
+.btn-learn[aria-expanded="true"]{background:#E3EEF8;border-color:var(--blue);color:var(--blue)}
+.btn-inline{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
+.cite-act{margin-top:10px}
+.teach{margin-top:12px;border:1.5px solid #C9DCEE;background:#F6FAFE;border-radius:14px;padding:14px}
+.teach-sec+.teach-sec{margin-top:16px;padding-top:14px;border-top:1px solid #DCE6F1}
+.teach-sec>b{color:var(--navy)}
+.teach-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 10px}
+.teach-row .text-in{flex:1 1 180px;min-width:0}
+.teach-row .arrow{font-weight:700;color:var(--muted)}
+@media (max-width:480px){.teach-row .arrow{display:none}.teach-row .text-in{flex-basis:100%}}
+.chip.sm{padding:5px 11px;font-size:.76rem}
+.verified{border-left:4px solid #02A5A5;background:#EFFAFA;border-radius:0 12px 12px 0;padding:12px 14px;margin:12px 0}
+.verified p{margin:6px 0;color:var(--ink,#1B2A3D)}
+.verified small{color:var(--muted)}
+.ver-k{font-size:.75rem;font-weight:800;color:#027A7A;text-transform:uppercase;letter-spacing:.04em}
+.syn-note{font-size:.8rem;color:var(--blue);margin:6px 0 0}
+
+.shield{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);color:#fff;border-radius:16px;padding:22px}
+.shield .a{font-size:1.05rem;opacity:.9}
+.shield .b{font-size:1.9rem;font-weight:800;line-height:1.2;margin-top:4px}
+.shield .b em{font-style:normal;color:#7FE3E3}
+.shield .c{font-size:.82rem;opacity:.8;margin-top:8px}
+
+/* ---------- Comparador ---------- */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-weight:700;
+  color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem}
+.seg button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.holes{display:flex;flex-direction:column;gap:8px}
+.hole{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px 14px;
+  cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.hole input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none;margin:1px 0 0}
+.hole .ht{font-weight:600;font-size:.86rem}
+.hole.on{border-color:var(--red);background:var(--red-soft)}
+.hole[hidden]{display:none}
+.hole .amt{display:none;margin-top:8px;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)}
+.hole.on .amt{display:flex}
+.hole .amt .numbox{width:8em}
+.hole .amt .numbox input{padding:6px 4px 6px 10px;font-size:.9rem}
+
+.diag{border:2px solid var(--navy);padding:0;overflow:hidden}
+.diag-head{background:var(--navy);color:#fff;padding:16px 22px;display:flex;align-items:center;gap:12px}
+.diag-head h2{color:#fff;margin:0;font-size:1.15rem}
+.diag-head .tag{margin-left:auto;background:var(--teal);border-radius:999px;padding:4px 12px;font-size:.75rem;font-weight:700}
+.diag-body{padding:22px;display:flex;flex-direction:column;gap:20px}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.price>div{background:var(--bg);border-radius:14px;padding:14px;text-align:center;min-width:0}
+.price .pl{font-size:.75rem;color:var(--muted);font-weight:600}
+.price .pv{font-size:1.6rem;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.price .hl{background:var(--teal)}
+.price .hl .pl,.price .hl .pv{color:#fff}
+.price-msg{font-size:1.05rem;font-weight:700;color:var(--navy);text-align:center;margin:-6px 0 0}
+.list h3{margin:0 0 10px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.list.risk h3{color:var(--red)}
+.list.gain h3{color:var(--green)}
+.list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.list li{border-radius:12px;padding:12px 14px;display:flex;gap:10px}
+.list li svg{flex:none;margin-top:3px}
+.list.risk li{background:var(--red-soft);border-left:5px solid var(--red)}
+.list.gain li{background:var(--green-soft);border-left:5px solid var(--green)}
+.list li b{display:block;font-size:.92rem;color:var(--ink)}
+.list li span{font-size:.84rem;color:#3B4A5F}
+.list li .cost{display:inline-block;margin-top:4px;font-weight:700;color:var(--red)}
+.list .empty{background:var(--bg)!important;border-left:5px solid var(--line)!important;color:var(--muted);font-size:.85rem}
+.btn-copy{width:100%;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:1rem;
+  padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s,transform .12s ease}
+.btn-copy:hover{background:#105489}
+.btn-copy:active{transform:scale(.99)}
+details.mail{font-size:.8rem;color:var(--muted)}
+details.mail summary{cursor:pointer;font-weight:600}
+details.mail pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;font-family:inherit;
+  font-size:.8rem;color:var(--ink);max-height:320px;overflow:auto}
+
+/* ---------- Condiciones y Dudas ---------- */
+.drop{border:2.5px dashed #B9C6D6;border-radius:16px;padding:22px 16px;text-align:center;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--teal);background:var(--teal-soft)}
+.drop .dt{font-weight:700;color:var(--navy)}
+.drop .dh{font-size:.72rem;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:.92rem;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .12s ease}
+.btn-primary:hover{background:#105489}
+.btn-primary:active{transform:scale(.98)}
+label.btn-primary:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.btn-sec{background:#fff;border:2px solid var(--blue);color:var(--blue);border-radius:12px;padding:10px 16px;font-weight:700;font-size:.88rem;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-sec:hover{background:var(--blue-soft)}
+.btn-danger{width:100%;background:#fff;border:2px solid var(--red);color:var(--red);border-radius:12px;padding:11px 16px;font-weight:700;font-size:.88rem;
+  transition:background .15s,color .15s}
+.btn-danger:hover:not(:disabled),.btn-danger.armed{background:var(--red);color:#fff}
+.btn-danger:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}
+.stat{background:var(--blue-soft);border-radius:12px;padding:10px 6px;text-align:center;font-size:.72rem;color:var(--muted);font-weight:600}
+.stat b{display:block;font-size:1.5rem;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}
+.srcs{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
+.src{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.src-ico{flex:none;font-size:.6rem;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:4px 6px;background:var(--navy);color:#fff}
+.src-ico.nota{background:var(--teal)}
+.src-t{flex:1;min-width:0}
+.src-n{font-weight:600;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src-m{font-size:.72rem;color:var(--muted)}
+.src-x{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:1.2rem;line-height:1}
+.src-x:hover{border-color:var(--red);color:var(--red)}
+.src-empty{font-size:.82rem;color:var(--muted);padding:12px;background:var(--bg);border-radius:12px;text-align:center}
+.text-in{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-size:.95rem;background:#fff;outline:0;transition:border-color .15s}
+.text-in:focus{border-color:var(--blue)}
+textarea.text-in{min-height:110px;resize:vertical;margin:8px 0 12px;line-height:1.4;font-family:inherit}
+.qbox{display:flex;gap:8px;margin-bottom:14px}
+.qbox .text-in{font-size:1.05rem;padding:14px 16px;flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.8rem;
+  transition:background .15s,color .15s}
+.chip:hover{background:var(--blue);color:#fff}
+.ans{display:flex;flex-direction:column;gap:16px}
+.ans-q{font-weight:700;color:var(--navy);font-size:1.1rem}
+.ans-lead{font-size:.95rem}
+.ans-quote{margin:0;border-left:5px solid var(--teal);background:var(--teal-soft);border-radius:12px;padding:14px 16px;font-size:1.02rem;line-height:1.5}
+.ans-quote cite{display:block;margin-top:8px;font-style:normal;font-size:.75rem;font-weight:700;color:#086A6A}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:var(--navy);color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+.fact small{font-weight:500;opacity:.75;margin-right:6px;font-size:.72rem}
+.plain{background:var(--blue-soft);border-radius:12px;padding:14px 16px;font-size:.95rem}
+.plain b{color:var(--navy)}
+.plain ul{margin:6px 0 0;padding-left:20px}
+.plain li{margin:4px 0}
+.advice{background:var(--blue-soft);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.adv-k{display:block;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:3px}
+.adv-row p{margin:0;font-size:1rem;line-height:1.45;color:var(--ink)}
+.adv-bridge{display:flex;gap:10px;align-items:flex-start;background:#fff;border-left:4px solid var(--teal);border-radius:10px;
+  padding:12px 14px;font-weight:600;color:var(--navy);font-size:.98rem;line-height:1.4}
+.adv-bridge svg{flex:none;margin-top:1px;color:var(--teal)}
+.adv-bridge p{margin:0}
+.cites h4{margin:0 0 8px;font-size:.85rem;color:var(--navy)}
+.cite{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden;background:#fff}
+.cite summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:.84rem;font-weight:600;list-style:none}
+.cite summary::-webkit-details-marker{display:none}
+.cite summary .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cite .rel{flex:none;font-size:.7rem;color:var(--muted);white-space:nowrap}
+.cite[open] summary{border-bottom:1px solid var(--line)}
+.cite-body{padding:12px 14px 14px;font-size:.86rem;line-height:1.5;color:#2A3A50;max-height:320px;overflow:auto}
+mark{background:#FFE58F;color:inherit;border-radius:3px;padding:0 2px}
+.pending{border:2px dashed var(--amber);background:var(--amber-soft);border-radius:14px;padding:14px 16px}
+.pending .ptag{display:inline-block;background:#B57A06;color:#fff;font-weight:800;font-size:.7rem;letter-spacing:.03em;
+  text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-bottom:6px}
+.pending p{margin:6px 0;font-size:.9rem;color:#5C3F04}
+.pending p b{color:#3E2A02}
+.ans-empty{color:var(--muted);text-align:center;padding:28px 8px;font-size:.92rem}
+.ans-empty svg{display:block;margin:0 auto 10px;opacity:.5}
+
+footer{max-width:1280px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:.7rem;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  background:var(--navy);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;font-size:.9rem;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);z-index:50;
+  max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+.grid>*,.out>*{min-width:0}
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .tab{padding:14px;font-size:.95rem;gap:10px}
+  .tab .ico{width:40px;height:40px}
+}
+@media (max-width:860px){ .tab small{display:none} }
+@media (max-width:700px){
+  :root{--fs:16px}
+  .brand-s{display:none}
+  .brand{gap:10px}
+  .brand-t{font-size:1rem}
+  .brand>svg{width:30px;height:30px}
+  .btn-reset{padding:10px 12px;font-size:.85rem;gap:6px}
+  .btn-reset .lbl-long{display:none}
+  .tabs,.sub,.kpis,.price{grid-template-columns:1fr}
+  .tabs{gap:8px}
+  .tab{padding:10px 14px}
+  .tab .ico{width:34px;height:34px;border-radius:10px}
+  .tab .ico svg{width:20px;height:20px}
+  .qbox{flex-direction:column}
+  .kpi .v{font-size:1.8rem}
+  .cols{height:200px;gap:8px}
+  .col-labs{gap:8px}
+  .col-val{font-size:.85rem}
+  .numbox{width:8em}
+  .top{gap:8px}
+  .font-ctl{display:none!important}
+}
+@media (min-width:701px){ .btn-reset .lbl-short{display:none} }
+.btn-reset .lbl-tiny{display:none}
+@media (max-width:360px){
+  .btn-reset .lbl-short{display:none}
+  .btn-reset .lbl-tiny{display:inline}
+  .top{padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+<!-- ===== Pantalla de bloqueo por PIN: oculta la app antes del primer pintado ===== -->
+<script>
+try{ if(sessionStorage.getItem('copiloto-desbloqueado')!=='1') document.documentElement.classList.add('locked'); }
+catch(e){ document.documentElement.classList.add('locked'); }
+</script>
+<style>
+#lock{display:none}
+html.locked body>*:not(#lock):not(script){display:none!important}
+html.locked #lock{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;
+  padding:24px 16px;background:var(--navy)}
+.lock-card{width:100%;max-width:360px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:28px 24px;text-align:center}
+.lock-card h1{font-size:1.25rem;margin:14px 0 4px;color:var(--navy)}
+.lock-card p{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+.lock-lbl{position:absolute;left:-9999px}
+.lock-pin{width:100%;font-size:1.8rem;letter-spacing:.6em;text-indent:.6em;text-align:center;padding:12px;
+  border:2px solid var(--line);border-radius:12px;background:var(--white)}
+.lock-pin:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.lock-btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+.lock-btn:disabled{opacity:.55;cursor:not-allowed}
+.lock-err{min-height:1.4em;margin-top:10px;color:var(--red);font-size:.88rem}
+.lock-shake{animation:lockShake .3s}
+@keyframes lockShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){ .lock-shake{animation:none} }
+</style>
+</head>
+<body>
+
+<!-- ===== Pantalla de bloqueo por PIN (solo para la sesión del navegador) ===== -->
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lock-card" id="lockForm" autocomplete="off" novalidate>
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1464A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    <h1 id="lockTitle">Copiloto Seguros</h1>
+    <p>Introduzca el PIN de 4 dígitos para acceder.</p>
+    <label for="lockPin" class="lock-lbl">PIN de acceso</label>
+    <input class="lock-pin" id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+           autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="lockErr">
+    <button class="lock-btn" id="lockBtn" type="submit">Entrar</button>
+    <div class="lock-err" id="lockErr" role="alert" aria-live="assertive"></div>
+  </form>
+</div>
+<script>
+(function(){
+'use strict';
+/* PIN de acceso: cámbielo aquí. Es una barrera visual para la mesa, NO una protección de seguridad:
+   cualquiera que abra el código fuente de la página puede leerlo. */
+const ACCESS_PIN = "2026";
+const CLAVE_SESION = 'copiloto-desbloqueado';
+const MAX_INTENTOS = 5, ESPERA_SEG = 30;
+
+var raiz=document.documentElement;
+if(!raiz.classList.contains('locked')) return;
+var form=document.getElementById('lockForm'), pin=document.getElementById('lockPin'),
+    btn=document.getElementById('lockBtn'), err=document.getElementById('lockErr'), fallos=0;
+
+function desbloquear(){
+  try{ sessionStorage.setItem(CLAVE_SESION,'1'); }catch(e){ /* sin sessionStorage: vale solo para esta carga */ }
+  raiz.classList.remove('locked');
+  var lock=document.getElementById('lock'); if(lock) lock.remove();
+  var primera=document.querySelector('[role="tab"]'); if(primera) primera.focus();
+}
+function esperar(){
+  var resto=ESPERA_SEG; btn.disabled=true; pin.disabled=true;
+  (function tic(){
+    if(resto<=0){ fallos=0; btn.disabled=false; pin.disabled=false; err.textContent=''; pin.focus(); return; }
+    err.textContent='Demasiados intentos. Espere '+resto+' s.'; resto--; setTimeout(tic,1000);
+  })();
+}
+pin.addEventListener('input',function(){
+  pin.value=pin.value.replace(/\D/g,'').slice(0,4); err.textContent='';
+  if(pin.value.length===4){ if(form.requestSubmit) form.requestSubmit(); else btn.click(); }
+});
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(pin.value===ACCESS_PIN){ desbloquear(); return; }
+  fallos++; pin.value='';
+  form.classList.remove('lock-shake'); void form.offsetWidth; form.classList.add('lock-shake');
+  if(fallos>=MAX_INTENTOS){ esperar(); return; }
+  err.textContent='PIN incorrecto.';
+  pin.focus();
+});
+pin.focus();
+})();
+</script>
+
+<header class="top">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+      <rect width="38" height="38" rx="10" fill="#1464A5"/>
+      <path d="M19 8l9 3.5v6.2c0 5.6-3.8 10.4-9 12.3-5.2-1.9-9-6.7-9-12.3v-6.2L19 8z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M14.8 19.2l3 3 5.6-5.8" fill="none" stroke="#02A5A5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-txt">
+      <div class="brand-t">Copiloto Seguros</div>
+      <div class="brand-s">Herramienta de apoyo en mesa · Simulación orientativa · Sin datos personales</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="font-ctl" style="display:flex;gap:6px">
+      <button class="btn-ghost" id="fontDown" title="Reducir texto" aria-label="Reducir tamaño de texto">A−</button>
+      <button class="btn-ghost" id="fontUp" title="Aumentar texto" aria-label="Aumentar tamaño de texto">A+</button>
+    </div>
+    <button class="btn-reset" id="resetBtn" title="Limpiar pantalla / Nuevo cliente: borra los datos de la consulta (no la base de condiciones)" aria-label="Limpiar pantalla / Nuevo cliente">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <span class="lbl-long">Limpiar pantalla / Nuevo cliente</span><span class="lbl-short">Nuevo cliente</span><span class="lbl-tiny">Nuevo</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-calc" aria-selected="true" aria-controls="tab-calc">
+      <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/></svg></span>
+      <span>Calculadora de Ahorro y Tranquilidad<small>Hogar + hipoteca · Familia · Autónomos</small></span>
+    </button>
+    <button class="tab" role="tab" id="t-comp" aria-selected="false" aria-controls="tab-comp">
+      <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 2v20"/><path d="M5.5 10l1.5 1.5 2.5-2.5M14.5 15h4"/></svg></span>
+      <span>Comparador Rápido de Póliza Actual<small>Diagnóstico en 10 segundos</small></span>
+    </button>
+    <button class="tab" role="tab" id="t-docs" aria-selected="false" aria-controls="tab-docs">
+      <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M10 12.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.3M12 17.5h0"/></svg></span>
+      <span>Condiciones y Dudas<small id="t-docs-sub">Carga tus condiciones y resuelve dudas</small></span>
+    </button>
+  </div>
+
+  <!-- ===================== PESTAÑA 1 ===================== -->
+  <section id="tab-calc" role="tabpanel" aria-labelledby="t-calc">
+    <div class="sub" role="tablist">
+      <button class="subbtn" data-sub="hogar" aria-selected="true">
+        <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+        Hogar + Bonificación Hipoteca
+      </button>
+      <button class="subbtn" data-sub="familia" aria-selected="false">
+        <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6M14 20c0-2.6 1.4-5 3.5-5s3.8 2.2 3.8 5"/></svg></span>
+        Protección Familiar (Vida / Salud)
+      </button>
+      <button class="subbtn" data-sub="autonomo" aria-selected="false">
+        <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg></span>
+        Autónomos (Baja Laboral / IL)
+      </button>
+    </div>
+
+    <!-- 1. HOGAR -->
+    <div class="panel" id="p-hogar">
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><div><h2>Datos de la hipoteca y el seguro</h2><p class="lead">Sin datos personales. Solo importes.</p></div>
+            <button class="btn-link" data-example="hogar">Cargar ejemplo</button></div>
+          <div class="field" data-f="h_capital"></div>
+          <div class="field" data-f="h_anios"></div>
+          <div class="field" data-f="h_bonif"></div>
+          <div class="field" data-f="h_actual"></div>
+          <div class="field" data-f="h_prop"></div>
+        </div>
+        <div class="out">
+          <div class="kpis">
+            <div class="kpi teal"><span class="l">Ahorro anual en intereses de la hipoteca</span><span class="v" id="h_o_ahorro">0 €</span><span class="s">al año (estimación del primer año)</span></div>
+            <div class="kpi navy"><span class="l">Coste neto real del seguro</span><span class="v" id="h_o_neto">0 €</span><span class="s" id="h_o_netodia">al año · 0,00 € al día</span></div>
+          </div>
+          <div class="card">
+            <h3>Lo que pagas hoy vs. coste neto real con bonificación</h3>
+            <div class="cols" id="h_chart"></div>
+            <div class="col-labs" id="h_chart_l"></div>
+          </div>
+          <div class="banner info" id="h_msg"></div>
+          <p class="note">Estimación orientativa. El ahorro en intereses se calcula sobre el capital pendiente aplicando la bonificación indicada, suponiendo una amortización lineal del capital (el ahorro es mayor el primer año y decrece cada año). La bonificación está sujeta a mantener el seguro vigente y a las condiciones del préstamo.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. FAMILIA -->
+    <div class="panel" id="p-familia" hidden>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><div><h2>Economía del hogar</h2><p class="lead">Importes mensuales aproximados.</p></div>
+            <button class="btn-link" data-example="familia">Cargar ejemplo</button></div>
+          <div class="field" data-f="f_ingresos"></div>
+          <div class="field" data-f="f_gastos"></div>
+          <div class="field" data-f="f_ahorros"></div>
+          <div class="field" data-f="f_cuota"></div>
+          <div class="field" data-f="f_capital"></div>
+        </div>
+        <div class="out">
+          <div class="card">
+            <h3>Meses de autonomía financiera actual</h3>
+            <div class="big-status"><span class="num" id="f_o_meses">0</span><span style="font-weight:700;color:var(--muted)">meses</span><span class="pill grey" id="f_o_pill">Sin datos</span></div>
+            <div class="sema" aria-hidden="true">
+              <div class="sema-track"><div style="width:25%;background:var(--red)"></div><div style="width:25%;background:var(--amber)"></div><div style="width:50%;background:var(--green)"></div></div>
+              <div class="sema-marker" id="f_o_marker" style="left:0%"></div>
+            </div>
+            <div class="sema-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:25%">3</span><span style="left:50%">6</span><span style="left:100%">12+ meses</span></div>
+            <p class="note" style="margin-top:10px">Ahorros disponibles ÷ gastos fijos mensuales. Rojo: menos de 3 meses · Ámbar: de 3 a 6 · Verde: más de 6.</p>
+          </div>
+          <div class="shield">
+            <div class="a">Coste diario de blindar a tu familia</div>
+            <div class="b" id="f_o_frase">Por <em>0,00 €/día</em> proteges <em>0 €</em> de capital</div>
+            <div class="c" id="f_o_sub">Introduce la cuota y el capital asegurado.</div>
+          </div>
+          <div class="card">
+            <h3>Colchón de tu familia: hoy vs. con el seguro</h3>
+            <div class="cols" id="f_chart"></div>
+            <div class="col-labs" id="f_chart_l"></div>
+          </div>
+          <div class="banner info" id="f_msg"></div>
+          <p class="note">Simulación orientativa sin valor contractual. El capital y las garantías dependen de la póliza contratada; consulte las condiciones generales y particulares.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. AUTÓNOMO -->
+    <div class="panel" id="p-autonomo" hidden>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><div><h2>Actividad del autónomo</h2><p class="lead">Simula una baja por enfermedad o accidente.</p></div>
+            <button class="btn-link" data-example="autonomo">Cargar ejemplo</button></div>
+          <div class="field" data-f="a_ingresos"></div>
+          <div class="field" data-f="a_gastos"></div>
+          <div class="field" data-f="a_dias"></div>
+          <div class="field" data-f="a_subsidio"></div>
+          <div class="field" data-f="a_prima"></div>
+        </div>
+        <div class="out">
+          <div class="kpis">
+            <div class="kpi navy"><span class="l">Dejas de ingresar sin seguro</span><span class="v" id="a_o_pierde">0 €</span><span class="s" id="a_o_pierde_s">en 0 días de baja</span></div>
+            <div class="kpi teal"><span class="l">Cobertura que recibes con el seguro</span><span class="v" id="a_o_cubre">0 €</span><span class="s" id="a_o_cubre_s">0 % de lo que dejas de ingresar</span></div>
+          </div>
+          <div class="card">
+            <h3>Impacto de la baja en tu bolsillo</h3>
+            <div class="cols" id="a_chart"></div>
+            <div class="col-labs" id="a_chart_l"></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi light"><span class="l">Coste diario de la póliza</span><span class="v" id="a_o_dia">0,00 €</span><span class="s" id="a_o_dia_s">al día</span></div>
+            <div class="kpi light"><span class="l">Un día de baja cubierto equivale a</span><span class="v" id="a_o_equiv">—</span><span class="s">de prima pagada</span></div>
+          </div>
+          <div class="banner info" id="a_msg"></div>
+          <p class="note">Simulación orientativa. No incluye la prestación pública por incapacidad temporal del RETA (que se calcula sobre la base de cotización, no sobre los ingresos reales) ni posibles franquicias o días de carencia de la póliza.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PESTAÑA 2 ===================== -->
+  <section id="tab-comp" role="tabpanel" aria-labelledby="t-comp" hidden>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head"><div><h2>Póliza actual del cliente</h2><p class="lead">Rellénalo en 15 segundos mirando su recibo.</p></div>
+          <button class="btn-link" data-example="comp">Cargar ejemplo</button></div>
+        <div class="seg" role="group" aria-label="Tipo de seguro">
+          <button data-tipo="hogar" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Hogar</button>
+          <button data-tipo="salud" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 7v10M7 12h10"/><rect x="2.5" y="2.5" width="19" height="19" rx="5"/></svg>Salud</button>
+          <button data-tipo="vida" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>Vida</button>
+        </div>
+        <div class="field" data-f="c_actual"></div>
+        <div class="field" data-f="c_prop"></div>
+        <h2 style="font-size:1rem;margin:6px 0 10px">Agujeros habituales en pólizas básicas</h2>
+        <div class="holes" id="holes"></div>
+      </div>
+
+      <div class="card diag" aria-live="polite">
+        <div class="diag-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#02A5A5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <h2>Diagnóstico en 10 segundos</h2>
+          <span class="tag" id="d_tipo">Hogar</span>
+        </div>
+        <div class="diag-body">
+          <div class="price">
+            <div><div class="pl">Diferencia al año</div><div class="pv" id="d_anual">0 €</div></div>
+            <div class="hl"><div class="pl">Al mes</div><div class="pv" id="d_mes">0,00 €</div></div>
+            <div><div class="pl">Al día</div><div class="pv" id="d_dia">0,00 €</div></div>
+          </div>
+          <p class="price-msg" id="d_msg">Introduce la prima actual y la propuesta.</p>
+          <div class="list risk">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h0"/></svg>Riesgos descubiertos en tu póliza actual</h3>
+            <ul id="d_risks"></ul>
+          </div>
+          <div class="list gain">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Mejoras inmediatas al cambiar</h3>
+            <ul id="d_gains"></ul>
+          </div>
+          <button class="btn-copy" id="copyBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            Copiar resumen para email de seguimiento
+          </button>
+          <details class="mail"><summary>Ver el texto del email</summary><pre id="d_mail"></pre></details>
+          <p class="note">Costes de ejemplo orientativos basados en importes medios de mercado en España. Las mejoras dependen de las condiciones generales y particulares de la póliza propuesta.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PESTAÑA 3 ===================== -->
+  <section id="tab-docs" role="tabpanel" aria-labelledby="t-docs" hidden>
+    <div class="grid">
+      <div class="out">
+        <div class="card">
+          <div class="card-head"><div><h2>Base de condiciones</h2><p class="lead">Condicionados, tablas de garantías o notas internas. Se guardan solo en este navegador y se conservan al recargar, sin internet.</p></div>
+            <button class="btn-link" id="kbSample" title="Carga un condicionado inventado para probar el buscador">Cargar ejemplo ficticio</button></div>
+          <div class="drop" id="drop">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1464A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <div class="dt">Arrastra aquí tus archivos de condiciones</div>
+            <label class="btn-primary">Elegir archivos<input type="file" id="kbFile" class="sr-only" multiple accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json"></label>
+            <div class="dh">.txt · .md · .csv · .json — hasta 5 MB por archivo</div>
+          </div>
+          <div class="dbstat" id="dbStat" role="status"></div>
+          <div class="stats" id="kbStats"></div>
+          <ul class="srcs" id="kbList"></ul>
+          <details class="learn" id="learnBox">
+            <summary>Aprendizaje en local <span id="learnSum"></span></summary>
+            <div id="learnList"></div>
+          </details>
+          <div class="io-row">
+            <button class="btn-link" id="kbExport" title="Descarga un .json con cláusulas, sinónimos, refuerzos y respuestas modelo">Exportar conocimiento (.json)</button>
+            <label class="btn-link">Importar conocimiento (.json)<input type="file" id="kbImport" class="sr-only" accept=".json,application/json"></label>
+          </div>
+          <button class="btn-danger" id="kbClear">Vaciar base de datos</button>
+          <p class="note" style="margin-top:10px">Nada se sube a internet. Las condiciones, sinónimos y respuestas modelo se guardan solo en este navegador (IndexedDB) y siguen ahí al recargar. Antes de guardar cualquier texto se ocultan automáticamente DNI/NIE, emails, teléfonos e IBAN. «Nuevo cliente» limpia los formularios y la duda actual, pero no esta base.</p>
+        </div>
+        <div class="card">
+          <h2>Añadir nota o regla rápida</h2>
+          <p class="lead">Ej.: «Campaña diciembre: en la modalidad Plus no se aplica franquicia de agua». No incluyas datos de clientes.</p>
+          <input class="text-in" id="noteTitle" maxlength="80" autocomplete="off" placeholder="Título (opcional)" aria-label="Título de la nota">
+          <textarea class="text-in" id="noteText" autocomplete="off" placeholder="Escribe la nota o regla…" aria-label="Texto de la nota"></textarea>
+          <button class="btn-primary" id="noteAdd">Añadir a la base</button>
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="card">
+          <h2>¿Qué duda tiene el cliente?</h2>
+          <p class="lead">Busco solo en las condiciones cargadas y cito siempre el archivo o la nota de origen.</p>
+          <form class="qbox" id="qForm" autocomplete="off">
+            <input class="text-in" id="qText" placeholder="Ej.: ¿Me cubren una fuga que afecte al vecino?" aria-label="Duda del cliente">
+            <button class="btn-primary" type="submit">Resolver</button>
+          </form>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="card ans" id="ans" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Herramienta de apoyo comercial. Los resultados son simulaciones orientativas, no constituyen oferta vinculante ni asesoramiento personalizado y no sustituyen a la documentación precontractual de cada producto.
+  No se conecta a internet, no usa cookies y no guarda datos de clientes. Solo la base de condiciones (con los datos personales ya ocultados) y lo aprendido se conservan en este navegador; puedes borrarlo con «Vaciar base de datos».
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Formato ---------- */
+function nf(dec){
+  try{ return new Intl.NumberFormat('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec,useGrouping:'always'}); }
+  catch(e){ return new Intl.NumberFormat('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+}
+var NF0=nf(0), NF1=nf(1), NF2=nf(2);
+function clean(s){ return s.replace(/^-(0(,0+)?)$/,'$1'); }
+function eur(n){ return clean(NF0.format(Math.round(n)))+' €'; }
+function eur2(n){ return clean(NF2.format(n))+' €'; }
+function num1(n){ return clean(NF1.format(n)); }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- Campos (slider + caja numérica) ---------- */
+var F = {
+  h_capital:{label:'Capital pendiente de hipoteca',min:0,max:600000,step:1000,unit:'€',ex:180000},
+  h_anios:{label:'Años restantes de hipoteca',min:0,max:40,step:1,unit:'años',ex:22},
+  h_bonif:{label:'Bonificación del tipo de interés por seguro de hogar',min:0,max:1,step:0.01,unit:'%',ex:0.15,hint:'Habitual: 0,10 % – 0,30 %'},
+  h_actual:{label:'Prima anual actual (otra compañía)',min:0,max:2000,step:5,unit:'€/año',ex:240},
+  h_prop:{label:'Prima anual propuesta',min:0,max:2000,step:5,unit:'€/año',ex:310},
+
+  f_ingresos:{label:'Ingresos netos mensuales del hogar',min:0,max:15000,step:50,unit:'€/mes',ex:3400},
+  f_gastos:{label:'Gastos fijos mensuales (incl. hipoteca)',min:0,max:10000,step:50,unit:'€/mes',ex:1900},
+  f_ahorros:{label:'Ahorros disponibles',min:0,max:200000,step:500,unit:'€',ex:7500},
+  f_cuota:{label:'Cuota mensual del seguro propuesto',min:0,max:300,step:1,unit:'€/mes',ex:24},
+  f_capital:{label:'Capital asegurado propuesto',min:0,max:1000000,step:5000,unit:'€',ex:200000,hint:'Referencia habitual: deuda pendiente + 3 a 5 años de ingresos'},
+
+  a_ingresos:{label:'Facturación / ingresos netos mensuales',min:0,max:15000,step:50,unit:'€/mes',ex:2800},
+  a_gastos:{label:'Gastos fijos mensuales (local, cuota de autónomo…)',min:0,max:10000,step:50,unit:'€/mes',ex:900},
+  a_dias:{label:'Días simulados de baja',min:5,max:90,step:1,unit:'días',ex:30,reset:30},
+  a_subsidio:{label:'Subsidio diario propuesto',min:0,max:300,step:1,unit:'€/día',ex:60},
+  a_prima:{label:'Prima mensual de la póliza',min:0,max:300,step:1,unit:'€/mes',ex:32},
+
+  c_actual:{label:'Prima anual actual',min:0,max:3000,step:5,unit:'€/año',ex:265},
+  c_prop:{label:'Prima anual propuesta',min:0,max:3000,step:5,unit:'€/año',ex:319}
+};
+
+function buildField(el){
+  var id=el.getAttribute('data-f'), c=F[id];
+  el.innerHTML =
+    '<label class="fl" for="'+id+'">'+c.label+'</label>'+
+    '<div class="frow">'+
+      '<input type="range" id="'+id+'_r" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" aria-label="'+c.label+'" tabindex="-1">'+
+      '<div class="numbox"><input type="number" id="'+id+'" min="'+c.min+'" step="'+c.step+'" inputmode="decimal" autocomplete="off"><span>'+c.unit+'</span></div>'+
+    '</div>'+(c.hint?'<div class="hint">'+c.hint+'</div>':'');
+  var r=$(id+'_r'), n=$(id);
+  r.addEventListener('input',function(){ n.value=r.value; paint(r); renderAll(); });
+  n.addEventListener('input',function(){
+    var v=parseFloat(String(n.value).replace(',','.'));
+    if(!isFinite(v)) v=c.min;
+    r.value=Math.min(c.max,Math.max(c.min,v)); paint(r); renderAll();
+  });
+}
+function paint(r){
+  var min=+r.min,max=+r.max,p=((+r.value-min)/(max-min))*100;
+  r.style.setProperty('--p',Math.max(0,Math.min(100,p))+'%');
+}
+function setVal(id,v){
+  var r=$(id+'_r'), n=$(id), c=F[id];
+  n.value = (c.step<1) ? (+v).toFixed(2) : v;
+  r.value=Math.min(c.max,Math.max(c.min,v)); paint(r);
+}
+function val(id){
+  var v=parseFloat(String($(id).value).replace(',','.'));
+  return (isFinite(v)&&v>0) ? v : 0;
+}
+document.querySelectorAll('[data-f]').forEach(buildField);
+
+/* ---------- Gráfico de columnas (CSS nativo, sin librerías) ---------- */
+function columns(barsId,items){
+  var el=$(barsId), lab=$(barsId+'_l');
+  if(el.children.length!==items.length){
+    el.innerHTML=items.map(function(){return '<div class="col"><div class="col-val"></div><div class="col-bar"></div></div>';}).join('');
+    lab.innerHTML=items.map(function(){return '<div class="col-lab"></div>';}).join('');
+  }
+  var max=Math.max.apply(null,items.map(function(i){return Math.abs(i.v);}).concat([1]));
+  items.forEach(function(it,i){
+    var col=el.children[i];
+    col.querySelector('.col-val').textContent=eur(it.v);
+    var bar=col.querySelector('.col-bar');
+    bar.className='col-bar '+it.cls;
+    var h=(Math.max(0,it.v)/max)*100*0.86;
+    requestAnimationFrame(function(){ bar.style.height=h+'%'; });
+    lab.children[i].textContent=it.l;
+  });
+}
+var ICON_OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>';
+var ICON_WARN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h0"/></svg>';
+var ICON_INFO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h0"/></svg>';
+function banner(id,kind,html){
+  var el=$(id); el.className='banner '+kind;
+  el.innerHTML=(kind==='ok'?ICON_OK:kind==='info'?ICON_INFO:ICON_WARN)+'<div>'+html+'</div>';
+}
+function mesesTxt(m){ return m>=24 ? num1(m/12)+' años' : NF0.format(m)+' meses'; }
+
+/* ---------- 1. Hogar + hipoteca ---------- */
+function renderHogar(){
+  var C=val('h_capital'), N=val('h_anios'), b=val('h_bonif')/100, act=val('h_actual'), prop=val('h_prop');
+  var ahorro=C*b;                       // ahorro del primer año
+  var neto=prop-ahorro;                 // coste neto real del seguro
+  // Amortización lineal: capital medio pendiente = C·(N+1)/(2N) → ahorro total = C·b·(N+1)/2
+  var ahorroVidaIntereses = N>0 ? C*b*(N+1)/2 : 0;
+  var ahorroVida = N*(act-prop) + ahorroVidaIntereses;
+  $('h_o_ahorro').textContent=eur(ahorro);
+  $('h_o_neto').textContent=eur(Math.max(0,neto));
+  $('h_o_netodia').textContent = neto<0
+    ? 'la bonificación supera la prima: +'+eur(-neto)+' al año a tu favor'
+    : 'al año · '+eur2(neto/365)+' al día';
+  columns('h_chart',[
+    {l:'Lo que pagas hoy',v:act,cls:'c-grey'},
+    {l:'Prima propuesta',v:prop,cls:'c-blue'},
+    {l:'Coste neto real con bonificación',v:Math.max(0,neto),cls:'c-teal'}
+  ]);
+  if(!C&&!act&&!prop){ banner('h_msg','info','Introduce los importes o pulsa <b>Cargar ejemplo</b> para ver el ahorro.'); return; }
+  var anual=act-neto, parts=[];
+  if(neto<=0 && prop>0) parts.push('La bonificación <b>paga el seguro entero</b> y además te sobran <b>'+eur(-neto)+' al año</b>.');
+  else if(anual>0 && act>0) parts.push('Pagas <b>'+eur(anual)+' menos al año</b> que hoy ('+eur2(anual/12)+' al mes).');
+  else if(prop>0) parts.push('El seguro te cuesta en realidad <b>'+eur2(neto/365)+' al día</b> una vez descontada la bonificación.');
+  if(N>0 && ahorroVida>0) parts.push('En los <b>'+NF0.format(N)+' años</b> que quedan de hipoteca, el ahorro total estimado es de <b>'+eur(ahorroVida)+'</b>.');
+  else if(N>0 && ahorroVidaIntereses>0) parts.push('Durante la vida de la hipoteca, la bonificación te ahorra <b>'+eur(ahorroVidaIntereses)+'</b> en intereses.');
+  banner('h_msg', (ahorroVida>0||(neto<=0&&prop>0)) ? 'ok':'info', parts.join(' ')||'Ajusta los importes para ver el ahorro.');
+}
+
+/* ---------- 2. Protección familiar ---------- */
+function renderFamilia(){
+  var ing=val('f_ingresos'), gas=val('f_gastos'), aho=val('f_ahorros'), cuota=val('f_cuota'), cap=val('f_capital');
+  var meses = gas>0 ? aho/gas : 0;
+  $('f_o_meses').textContent = gas>0 ? num1(meses) : '0';
+  var pill=$('f_o_pill');
+  if(gas<=0){ pill.className='pill grey'; pill.textContent='Sin datos'; }
+  else if(meses<3){ pill.className='pill red'; pill.textContent='Colchón insuficiente'; }
+  else if(meses<=6){ pill.className='pill amber'; pill.textContent='Colchón ajustado'; }
+  else { pill.className='pill green'; pill.textContent='Colchón sólido'; }
+  $('f_o_meses').style.color = gas<=0 ? 'var(--muted)' : meses<3 ? 'var(--red)' : meses<=6 ? '#B57A06' : 'var(--green)';
+  $('f_o_marker').style.left = Math.min(100, meses/12*100)+'%';
+
+  var dia=cuota*12/365;
+  $('f_o_frase').innerHTML='Por <em>'+eur2(dia)+'/día</em> proteges <em>'+eur(cap)+'</em> de capital';
+  var sub=[];
+  if(gas>0 && cap>0) sub.push('Equivale a '+mesesTxt(cap/gas)+' de gastos fijos de tu familia.');
+  if(ing>0 && cuota>0) sub.push('La cuota supone el '+num1(cuota/ing*100)+' % de los ingresos del hogar.');
+  $('f_o_sub').textContent=sub.join(' ')||'Introduce la cuota y el capital asegurado.';
+
+  columns('f_chart',[
+    {l:'Colchón actual (ahorros)',v:aho,cls: gas>0&&meses<3?'c-red':gas>0&&meses<=6?'c-amber':'c-grey'},
+    {l:'Colchón con el seguro',v:aho+cap,cls:'c-teal'}
+  ]);
+  if(gas<=0){ banner('f_msg','info','Introduce los gastos fijos y los ahorros para medir la autonomía de la familia.'); return; }
+  var margen=ing-gas;
+  var t='Hoy, si faltan los ingresos, la familia aguanta <b>'+num1(meses)+' meses</b> con sus ahorros.';
+  if(cap>0) t+=' Con el seguro, ese colchón pasa a <b>'+mesesTxt((aho+cap)/gas)+'</b>.';
+  if(margen>0 && cuota>0) t+=' La cuota representa el <b>'+num1(cuota/margen*100)+' %</b> de lo que os queda libre cada mes.';
+  banner('f_msg', meses<3?'bad':meses<=6?'warn':'ok', t);
+}
+
+/* ---------- 3. Autónomos ---------- */
+function renderAutonomo(){
+  var ing=val('a_ingresos'), gas=val('a_gastos'), dias=val('a_dias'), sub=val('a_subsidio'), prima=val('a_prima');
+  var pierde=ing/30*dias, gastosBaja=gas/30*dias, cubre=sub*dias;
+  var pct = pierde>0 ? cubre/pierde*100 : 0;
+  var dia=prima*12/365;
+  $('a_o_pierde').textContent=eur(pierde);
+  $('a_o_pierde_s').textContent='en '+NF0.format(dias)+' días de baja (+ '+eur(gastosBaja)+' de gastos fijos que siguen)';
+  $('a_o_cubre').textContent=eur(cubre);
+  $('a_o_cubre_s').textContent= pierde>0 ? NF0.format(pct)+' % de lo que dejas de ingresar' : 'durante el periodo de baja';
+  $('a_o_dia').textContent=eur2(dia);
+  $('a_o_dia_s').textContent='al día · '+eur(prima*12)+' al año';
+  $('a_o_equiv').textContent = dia>0&&sub>0 ? NF0.format(sub/dia)+' días' : '—';
+  columns('a_chart',[
+    {l:'Ingresos que dejas de facturar',v:pierde,cls:'c-red'},
+    {l:'Gastos fijos que siguen corriendo',v:gastosBaja,cls:'c-amber'},
+    {l:'Cobertura recibida con el seguro',v:cubre,cls:'c-teal'}
+  ]);
+  if(!ing&&!sub){ banner('a_msg','info','Introduce la facturación y el subsidio diario o pulsa <b>Cargar ejemplo</b>.'); return; }
+  var t='Sin seguro, <b>'+NF0.format(dias)+' días de baja</b> suponen <b>'+eur(pierde)+'</b> menos de ingresos y <b>'+eur(gastosBaja)+'</b> de gastos fijos que tienes que seguir pagando.';
+  if(cubre>0) t+=' Con el seguro recibes <b>'+eur(cubre)+'</b>'+(gastosBaja>0? (cubre>=gastosBaja?', suficiente para cubrir todos tus gastos fijos':', que cubre el '+NF0.format(cubre/gastosBaja*100)+' % de tus gastos fijos'):'')+'.';
+  if(dia>0&&sub>0) t+=' Un solo día de baja cubierto paga <b>'+NF0.format(sub/dia)+' días</b> de póliza.';
+  banner('a_msg', cubre>0&&cubre>=gastosBaja?'ok':cubre>0?'warn':'bad', t);
+}
+
+/* ---------- Comparador ---------- */
+var HOLES=[
+  {id:'agua',tipos:['hogar'],label:'Tiene franquicia en daños por agua o cristales',amount:true,
+   risk:'Franquicia en daños por agua o cristales',
+   ex:function(a){ return a>0 ? 'Cada fuga o cristal roto te cuesta los primeros '+eur(a)+' de tu bolsillo. Con 2 siniestros en un año:'
+     : 'Cada fuga o cristal roto tiene una parte a tu cargo. Indica el importe de la franquicia para calcularlo.'; },
+   cost:function(a){ return a>0 ? eur(a*2)+' de tu bolsillo' : ''; },
+   gain:'Daños por agua y rotura de cristales sin franquicia'},
+  {id:'estetic',tipos:['hogar'],label:'Daños estéticos limitados (< 1.500 €) o no incluidos',
+   risk:'Daños estéticos limitados o no incluidos',
+   ex:function(){ return 'Una fuga en el baño obliga a cambiar todos los azulejos para que no queden parcheados:'; },
+   cost:function(){ return 'coste medio 1.200 € – 2.500 € de tu bolsillo'; },
+   gain:'Daños estéticos con límite ampliado: la reparación queda uniforme'},
+  {id:'manitas',tipos:['hogar'],label:'No incluye Servicio Manitas / Bricolaje',
+   risk:'Sin servicio de manitas',
+   ex:function(){ return 'Montar muebles, colgar cuadros o cambiar un grifo: un profesional cobra 40 € – 60 € por hora más desplazamiento. Con 3-4 avisos al año:'; },
+   cost:function(){ return '150 € – 300 € al año'; },
+   gain:'Servicio manitas incluido para pequeñas reparaciones del día a día'},
+  {id:'juridica',tipos:['hogar'],label:'No incluye defensa jurídica / protección antiocupación',
+   risk:'Sin defensa jurídica ni protección antiocupación',
+   ex:function(){ return 'Una reclamación a un vecino o un procedimiento por ocupación de la vivienda, en abogado y procurador:'; },
+   cost:function(){ return '1.500 € – 6.000 € + meses sin poder usar la vivienda'; },
+   gain:'Defensa jurídica y protección antiocupación incluidas'},
+  {id:'infra',tipos:['hogar'],label:'Infra-seguro detectado (capital continente/contenido bajo para los m²)',
+   risk:'Infra-seguro: capital por debajo del valor real',
+   ex:function(){ return 'Regla proporcional: si tu capital cubre solo el 60 % del valor real, en un siniestro de 10.000 € recibirías unos 6.000 €. El resto:'; },
+   cost:function(){ return '4.000 € de tu bolsillo'; },
+   gain:'Capitales actualizados a los m² y al valor real de tu vivienda'},
+  {id:'copago',tipos:['salud'],label:'Copagos altos o carencias largas',
+   risk:'Copagos altos o carencias largas',
+   ex:function(){ return 'Con copagos de 10 € – 25 € por consulta o prueba, una familia puede pagar de más cada año (y una carencia de 8-10 meses te deja sin cobertura en parto o intervenciones):'; },
+   cost:function(){ return '300 € – 900 € al año'; },
+   gain:'Copagos reducidos y carencias más cortas'},
+  {id:'vcapital',tipos:['vida'],label:'Capital asegurado inferior a la deuda pendiente o a 3-5 años de ingresos',
+   risk:'Capital asegurado insuficiente',
+   ex:function(){ return 'Si el capital no cubre la hipoteca pendiente, tu familia hereda la deuda. Ejemplo con 150.000 € pendientes y 60.000 € asegurados:'; },
+   cost:function(){ return '90.000 € que tendría que pagar tu familia'; },
+   gain:'Capital ajustado a la deuda y a las necesidades reales de tu familia'},
+  {id:'vinvalidez',tipos:['vida'],label:'No incluye invalidez absoluta y permanente',
+   risk:'Sin cobertura de invalidez',
+   ex:function(){ return 'Una invalidez reduce drásticamente los ingresos del hogar y, sin esta garantía, el seguro no paga nada mientras vives:'; },
+   cost:function(){ return 'años de ingresos perdidos sin compensación'; },
+   gain:'Cobertura de invalidez absoluta y permanente'}
+];
+var tipo='hogar', TIPO_TXT={hogar:'Hogar',salud:'Salud',vida:'Vida'};
+
+$('holes').innerHTML=HOLES.map(function(h){
+  return '<label class="hole" data-h="'+h.id+'"><input type="checkbox" id="hole_'+h.id+'">'+
+    '<div style="flex:1;min-width:0"><div class="ht">'+h.label+'</div>'+
+    (h.amount?'<div class="amt">Importe:<div class="numbox"><input type="number" id="hole_'+h.id+'_amt" min="0" step="10" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Importe de la franquicia"><span>€</span></div></div>':'')+
+    '</div></label>';
+}).join('');
+HOLES.forEach(function(h){
+  var cb=$('hole_'+h.id);
+  cb.addEventListener('change',function(){ cb.closest('.hole').classList.toggle('on',cb.checked); renderComp(); });
+  if(h.amount){
+    var a=$('hole_'+h.id+'_amt');
+    a.addEventListener('input',renderComp);
+    a.addEventListener('click',function(e){ e.preventDefault(); a.focus(); }); // que no desmarque la casilla
+  }
+});
+document.querySelectorAll('[data-tipo]').forEach(function(b){
+  b.addEventListener('click',function(){ setTipo(b.getAttribute('data-tipo')); });
+});
+function setTipo(t){
+  tipo=t;
+  document.querySelectorAll('[data-tipo]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-tipo')===t?'true':'false'); });
+  HOLES.forEach(function(h){ document.querySelector('[data-h="'+h.id+'"]').hidden = h.tipos.indexOf(t)<0; });
+  renderComp();
+}
+function activeHoles(){
+  return HOLES.filter(function(h){ return h.tipos.indexOf(tipo)>=0 && $('hole_'+h.id).checked; });
+}
+function amt(h){ if(!h.amount) return 0; var v=parseFloat(String($('hole_'+h.id+'_amt').value).replace(',','.')); return isFinite(v)&&v>0?v:0; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+var mailText='';
+function renderComp(){
+  var act=val('c_actual'), prop=val('c_prop'), d=prop-act;
+  $('d_tipo').textContent=TIPO_TXT[tipo];
+  var sign = d>0?'+':d<0?'−':'';
+  $('d_anual').textContent=sign+eur(Math.abs(d));
+  $('d_mes').textContent=sign+eur2(Math.abs(d)/12);
+  $('d_dia').textContent=sign+eur2(Math.abs(d)/365);
+  var holes=activeHoles(), n=holes.length, msg;
+  if(!act&&!prop) msg='Introduce la prima actual y la propuesta.';
+  else if(d>0) msg='Por solo '+eur2(d/365)+' más al día ('+eur2(d/12)+' al mes)'+(n?' cierras '+n+(n===1?' agujero':' agujeros')+' de tu póliza actual.':'.');
+  else if(d<0) msg='Ahorras '+eur2(-d/12)+' al mes'+(n?' y además mejoras tu protección.':'.');
+  else msg='Mismo precio'+(n?' y mejor protección.':'.');
+  $('d_msg').textContent=msg;
+
+  var X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D23F3F" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var V='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14996B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  $('d_risks').innerHTML = n ? holes.map(function(h){
+    var a=amt(h), c=h.cost(a);
+    return '<li>'+X+'<div><b>'+esc(h.risk)+(h.amount&&a?' ('+eur(a)+')':'')+'</b><span>'+esc(h.ex(a))+'</span>'+(c?'<br><span class="cost">'+esc(c)+'</span>':'')+'</div></li>';
+  }).join('') : '<li class="empty">Marca a la izquierda los agujeros que veas en el recibo o las condiciones del cliente.</li>';
+  var ahorroLi = d<0 ? '<li>'+V+'<div><b>Pagas '+eur(-d)+' menos al año</b></div></li>' : '';
+  $('d_gains').innerHTML = n ? holes.map(function(h){ return '<li>'+V+'<div><b>'+esc(h.gain)+'</b></div></li>'; }).join('')+ahorroLi
+    : (ahorroLi || '<li class="empty">Las mejoras aparecerán al marcar los riesgos detectados.</li>');
+
+  mailText=buildMail(act,prop,d,holes);
+  $('d_mail').textContent=mailText;
+}
+/* La pantalla tutea al cliente; el email corporativo le trata de usted */
+function usted(s){
+  return s.replace(/\bte cuesta\b/g,'le cuesta').replace(/\bte deja\b/g,'le deja').replace(/\btengas\b/g,'tenga')
+          .replace(/\bmientras vives\b/g,'mientras vive').replace(/\btu\b/g,'su').replace(/\btus\b/g,'sus');
+}
+function buildMail(act,prop,d,holes){
+  var t=TIPO_TXT[tipo].toLowerCase(), L=[];
+  L.push('Asunto: Resumen de la revisión de su seguro de '+t);
+  L.push('');
+  L.push('Estimado/a [Nombre del cliente]:');
+  L.push('');
+  L.push('Gracias por su tiempo en nuestra reunión. Le resumo los puntos que revisamos sobre su seguro de '+t+' actual y la alternativa que le propongo.');
+  L.push('');
+  L.push('COMPARATIVA DE PRECIO');
+  L.push('- Prima anual actual: '+eur(act));
+  L.push('- Prima anual propuesta: '+eur(prop));
+  if(d>0) L.push('- Diferencia: '+eur(d)+' al año (aprox. '+eur2(d/12)+' al mes, '+eur2(d/365)+' al día).');
+  else if(d<0) L.push('- Ahorro: '+eur(-d)+' al año (aprox. '+eur2(-d/12)+' al mes).');
+  else L.push('- Diferencia: sin variación de precio.');
+  if(holes.length){
+    L.push('');
+    L.push('ASPECTOS DE SU PÓLIZA ACTUAL QUE CONVIENE REVISAR');
+    holes.forEach(function(h){ var a=amt(h), c=h.cost(a); L.push('- '+h.risk+(h.amount&&a?' ('+eur(a)+')':'')+'. '+usted(h.ex(a)+(c?' '+c+'.':''))); });
+    L.push('');
+    L.push('MEJORAS QUE APORTARÍA LA PROPUESTA');
+    holes.forEach(function(h){ L.push('- '+h.gain+'.'); });
+  }
+  L.push('');
+  L.push('Los importes indicados son orientativos y no sustituyen a las condiciones generales y particulares ni a la documentación precontractual del producto, que le facilitaré para que pueda revisarlas con calma antes de tomar cualquier decisión.');
+  L.push('');
+  L.push('Quedo a su disposición para cualquier duda.');
+  L.push('');
+  L.push('Un cordial saludo,');
+  L.push('[Nombre del gestor]');
+  return L.join('\n');
+}
+
+function copyText(text,okMsg,failMsg){
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    toast(ok?okMsg:failMsg);
+  }
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); },fallback);
+  } else fallback();
+}
+$('copyBtn').addEventListener('click',function(){
+  copyText(mailText,'Resumen copiado. Pégalo en el correo corporativo.','No se pudo copiar: abre «Ver el texto del email» y cópialo a mano.');
+});
+
+/* ---------- Navegación ---------- */
+var TABS=['calc','comp','docs'];
+function showTab(which){
+  TABS.forEach(function(t){
+    $('t-'+t).setAttribute('aria-selected',t===which?'true':'false');
+    $('tab-'+t).hidden = t!==which;
+  });
+}
+TABS.forEach(function(t){ $('t-'+t).addEventListener('click',function(){ showTab(t); }); });
+function showSub(s){
+  document.querySelectorAll('[data-sub]').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-sub')===s?'true':'false'); });
+  ['hogar','familia','autonomo'].forEach(function(k){ $('p-'+k).hidden = k!==s; });
+}
+document.querySelectorAll('[data-sub]').forEach(function(b){
+  b.addEventListener('click',function(){ showSub(b.getAttribute('data-sub')); });
+});
+
+/* ---------- Ejemplos ---------- */
+var PREFIX={hogar:'h_',familia:'f_',autonomo:'a_',comp:'c_'};
+document.querySelectorAll('[data-example]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.getAttribute('data-example');
+    Object.keys(F).forEach(function(id){ if(id.indexOf(PREFIX[k])===0) setVal(id,F[id].ex); });
+    if(k==='comp'){
+      setTipo('hogar');
+      ['agua','estetic','juridica'].forEach(function(id){ var cb=$('hole_'+id); cb.checked=true; cb.closest('.hole').classList.add('on'); });
+      $('hole_agua_amt').value=150;
+    }
+    renderAll();
+  });
+});
+
+/* ---------- Limpiar pantalla / Nuevo cliente ---------- */
+function resetAll(){
+  Object.keys(F).forEach(function(id){ setVal(id, F[id].reset!=null?F[id].reset:0); });
+  HOLES.forEach(function(h){
+    var cb=$('hole_'+h.id); cb.checked=false; cb.closest('.hole').classList.remove('on');
+    if(h.amount) $('hole_'+h.id+'_amt').value='';
+  });
+  document.querySelectorAll('details.mail').forEach(function(d){ d.open=false; });
+  mailText='';
+  // Pestaña 3: se limpia la consulta y los borradores, NUNCA la base de condiciones cargada
+  $('qText').value=''; $('noteTitle').value=''; $('noteText').value='';
+  disarmClear(); ask('');
+  setTipo('hogar'); showTab('calc'); showSub('hogar');
+  renderAll();
+  window.scrollTo(0,0);
+}
+$('resetBtn').addEventListener('click',function(){ resetAll(); toast('Pantalla limpia. Lista para un nuevo cliente.'); });
+
+/* ---------- Tamaño de texto (solo en memoria, no se guarda) ---------- */
+var fs=18;
+$('fontUp').addEventListener('click',function(){ fs=Math.min(26,fs+2); document.documentElement.style.setProperty('--fs',fs+'px'); });
+$('fontDown').addEventListener('click',function(){ fs=Math.max(14,fs-2); document.documentElement.style.setProperty('--fs',fs+'px'); });
+
+/* ---------- Aviso ---------- */
+var tt;
+function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){ el.classList.remove('show'); },2600); }
+
+/* =====================================================================
+   PESTAÑA 3 · Condiciones y Dudas
+   Todo ocurre en memoria (variable KB). Nada se envía ni se persiste.
+   ===================================================================== */
+var KB={sources:[],blocks:[],avgdl:1};
+var srcSeq=0, lastQ='', lastCopy='';
+var MAX_FILE=5*1024*1024, MAX_BLOCKS=20000, EXTS=['txt','md','csv','json'];
+
+/* --- Normalización y raíces (español, ligera) --- */
+function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+var STOP=new Set(('de la que el en y a los del se las por un para con no una su al lo como mas pero sus le ya o este si porque esta '+
+ 'entre cuando muy sin sobre tambien me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante '+
+ 'ellos e esto mi antes algunos unos yo otro otras otra tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas '+
+ 'algo nosotros mis tu te ti tus ellas es son ser fue era sera tiene tengo tienen tener tenemos puede pueden puedo pasa pasaria '+
+ 'cubre cubren cubrir cubriria cubierto cubierta cubiertos cubiertas cobertura coberturas seguro seguros poliza polizas '+
+ 'asegurado asegurada cliente caso cuanto cuanta cuantos cuantas incluye incluyen incluido incluida hace estoy esta estan mio mia '+
+ 'cuales dice dicen sobre ocurre ocurriria entra entran vale sirve dano danos causa cause causen causado causados causada '+
+ 'cobra cobro cobrar cobraria pago pagar paga pagan pagaria recibe recibir recibiria quien quienes pasaria sucede').split(/\s+/));
+function stem(w){
+  if(w.length>4 && w.charAt(w.length-1)==='s') w=w.slice(0,-1);
+  if(w.length>4 && /[aeo]$/.test(w)) w=w.slice(0,-1);
+  return w;
+}
+function words(s){ return norm(s).split(/[^a-z0-9]+/).filter(function(w){ return w.length>=2; }); }
+function contentStems(s){
+  return words(s).filter(function(w){ return !STOP.has(w) && !/^\d+$/.test(w); }).map(stem);
+}
+// Prefijo para raíces largas; con raíces de 4 letras solo si sigue una vocal («muer» ≠ «muerd», de «muerde»)
+function stemMatch(tok,term){
+  if(term.length<4 || tok.indexOf(term)!==0) return tok===term;
+  return term.length>=5 || tok.length===term.length || /[aeiou]/.test(tok.charAt(term.length));
+}
+
+/* --- Conceptos de seguros con sinónimos: amplían la búsqueda más allá de la palabra exacta --- */
+var CONCEPTS=[
+  ['carencia','Carencias',['carencia','periodo de espera','plazo de espera']],
+  ['franquicia','Franquicias',['franquicia','deducible','a cargo del asegurado']],
+  ['agua','Daños por agua',['agua','fuga','filtracion','humedad','tuberia','escape','gotera','inundacion','atasco','desatasco']],
+  ['robo','Robo y hurto',['robo','roban','robaron','hurto','expoliacion','atraco','sustraccion','ladron','forzamiento']],
+  ['extranjero','Cobertura en el extranjero',['extranjero','viaje','viajo','fuera de espana','internacional','mundial','europa']],
+  ['capital','Capitales y límites',['capital','suma asegurada','limite','continente','contenido','indemnizacion','maximo','tope']],
+  ['cristales','Cristales',['cristal','vidrio','luna','espejo','rotura','vitroceramica']],
+  ['esteticos','Daños estéticos',['estetico','uniformidad','azulejo']],
+  ['juridica','Defensa jurídica / ocupación',['juridica','abogado','reclamacion','ocupacion','okupa','desalojo','procurador']],
+  ['copago','Copagos',['copago','pago por acto']],
+  ['exclusion','Exclusiones',['exclusion','excluido','excluye','no cubre','no se cubre','no se cubren','no quedan cubiertos','riesgos excluidos']],
+  ['preexist','Enfermedades previas',['preexistente','enfermedad anterior','cuestionario de salud','declaracion de salud']],
+  ['parto','Embarazo y parto',['parto','embarazo','embarazada','maternidad','cesarea']],
+  ['invalidez','Invalidez',['invalidez','incapacidad permanente']],
+  ['fallecimiento','Fallecimiento',['fallecimiento','fallece','fallezco','fallezca','fallecer','muerte','muero','beneficiario']],
+  ['rc','Responsabilidad civil',['responsabilidad civil','terceros','vecino','perjudicado']],
+  ['dental','Dental',['dental','dentista','odontolog']],
+  ['urgencia','Urgencias',['urgencia','urgente']],
+  ['asistencia','Asistencia y manitas',['manitas','bricolaje','cerrajero','fontanero','electricista','reparaciones urgentes']],
+  ['vivienda','Vivienda',['vivienda','casa','piso','domicilio','hogar']],
+  ['hospital','Hospitalización e intervenciones',['hospitalizacion','hospital','cirugia','quirurgica','intervencion','operacion']]
+].map(function(c){
+  var single=[], phr=[], ps=[];
+  c[2].forEach(function(t){
+    var n=norm(t);
+    if(n.indexOf(' ')>=0){ phr.push(n); ps=ps.concat(contentStems(n)); } else single.push(stem(n));
+  });
+  return {key:c[0],label:c[1],st:single,phr:phr,ps:ps,first:norm(c[2][0])};
+});
+function conceptsIn(n,stems){
+  return CONCEPTS.filter(function(c){
+    return c.phr.some(function(p){ return n.indexOf(p)>=0; }) ||
+           c.st.some(function(t){ return stems.some(function(s){ return stemMatch(s,t); }); });
+  });
+}
+
+/* --- Datos personales: se ocultan al cargar --- */
+var PII=[
+  [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,'[email oculto]'],
+  [/\bES\d{2}(?:[ -]?\d{4}){5}\b/gi,'[IBAN oculto]'],
+  [/\b[XYZ]?\d{7,8}[ -]?[A-Z]\b/gi,'[DNI/NIE oculto]'],
+  [/(?:\+34[ -]?)?\b[6789]\d{2}(?:[ -]?\d{3}){2}\b/g,'[teléfono oculto]']
+];
+function maskPII(s){
+  var n=0;
+  PII.forEach(function(p){ s=s.replace(p[0],function(){ n++; return p[1]; }); });
+  return {s:s,n:n};
+}
+
+/* --- Troceado en cláusulas / bloques --- */
+function headingOf(line){
+  var m;
+  if(!line || line.length>110) return null;
+  if((m=line.match(/^#{1,6}\s+(.+?)\s*#*$/))) return m[1].replace(/[*_`]/g,'').trim();
+  if(/^(art[ií]culo|cl[aá]usula|cap[ií]tulo|secci[oó]n|anexo|t[ií]tulo)\b/i.test(line)) return line.replace(/[:.]$/,'');
+  if(/^\d+(?:\.\d+)*[.)-]?\s+[A-ZÁÉÍÓÚÑ¿]/.test(line) && line.length<=80 && !/[.;]$/.test(line)) return line.replace(/:$/,'');
+  if(/^\*\*[^*]{3,90}\*\*:?$/.test(line)) return line.replace(/\*\*/g,'').replace(/:$/,'');
+  if(line.length>=4 && line.length<=90 && /[A-ZÁÉÍÓÚÑ]{3}/.test(line) && !/[a-záéíóúñ]/.test(line)) return line;
+  return null;
+}
+function splitText(text){
+  var lines=text.replace(/\r\n?/g,'\n').split('\n'), out=[], title='', titleUsed=true, buf=[];
+  function flush(){ var t=buf.join('\n').trim(); buf=[]; if(t){ out.push({title:title,text:t}); titleUsed=true; } }
+  lines.forEach(function(raw){
+    var line=raw.trim(), h=headingOf(line);
+    if(h){ flush(); if(!titleUsed && title) out.push({title:title,text:title}); title=h; titleUsed=false; return; }
+    if(!line){ flush(); return; }
+    buf.push(line.replace(/^[-*•·]\s+/,'• '));
+  });
+  flush(); if(!titleUsed && title) out.push({title:title,text:title});
+  var merged=[];
+  out.forEach(function(b){
+    var p=merged[merged.length-1];
+    if(p && p.title===b.title && p.text!==p.title && (p.text.length<160 || b.text.length<60) && p.text.length+b.text.length<1200) p.text+='\n'+b.text;
+    else merged.push({title:b.title,text:b.text});
+  });
+  var res=[];
+  merged.forEach(function(b){
+    if(b.text.length<=1400){ res.push(b); return; }
+    var sents=b.text.split(/(?<=[.!?])\s+/), cur='';
+    sents.forEach(function(s){ if(cur && (cur+' '+s).length>900){ res.push({title:b.title,text:cur}); cur=''; } cur=cur?cur+' '+s:s; });
+    if(cur) res.push({title:b.title,text:cur});
+  });
+  return res;
+}
+function parseCSV(text){
+  var first=(text.split(/\r?\n/)[0]||'');
+  var d=[';',',','\t'].sort(function(a,b){ return first.split(b).length-first.split(a).length; })[0];
+  var rows=[], row=[], f='', q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===d){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); f=''; if(row.some(function(x){return x.trim();})) rows.push(row); row=[]; }
+    else f+=c;
+  }
+  row.push(f); if(row.some(function(x){return x.trim();})) rows.push(row);
+  return rows;
+}
+function csvBlocks(text){
+  var rows=parseCSV(text); if(!rows.length) return [];
+  var head=rows[0].map(function(h){ return h.trim(); });
+  var hasHead=rows.length>1 && head.every(function(h){ return h && !/^[\d.,\s€%]+$/.test(h); });
+  var body=hasHead?rows.slice(1):rows;
+  return body.map(function(r,i){
+    var cells=r.map(function(c){ return c.trim(); });
+    var t=cells.map(function(c,j){ return c ? ((hasHead&&head[j])?head[j]+': ':'')+c : ''; }).filter(Boolean).join('\n');
+    return {title:(cells.filter(Boolean)[0]||'Fila '+(i+1)).slice(0,90), text:t};
+  }).filter(function(b){ return b.text; });
+}
+var TITLE_KEYS=['titulo','title','nombre','name','garantia','cobertura','concepto','clausula','pregunta','apartado'];
+function isPrim(v){ return v===null || ['string','number','boolean'].indexOf(typeof v)>=0; }
+function human(k){ return String(k).replace(/[_-]+/g,' ').replace(/^\w/,function(c){ return c.toUpperCase(); }); }
+function jsonBlocks(text){
+  var data; try{ data=JSON.parse(text); }catch(e){ return null; }
+  var out=[];
+  (function walk(node,path){
+    if(isPrim(node)){ if(node!==null && String(node).trim()) out.push({title:path||'Valor',text:String(node)}); return; }
+    if(Array.isArray(node)){
+      if(node.every(isPrim)){ if(node.length) out.push({title:path||'Lista',text:node.join('\n')}); return; }
+      node.forEach(function(n,i){ walk(n,(path?path+' ':'')+'#'+(i+1)); }); return;
+    }
+    var keys=Object.keys(node);
+    var flat=keys.every(function(k){ return isPrim(node[k]) || (Array.isArray(node[k]) && node[k].every(isPrim)); });
+    if(flat){
+      var tk=keys.filter(function(k){ return TITLE_KEYS.indexOf(norm(k))>=0; })[0];
+      var body=keys.filter(function(k){ return k!==tk; }).map(function(k){ return human(k)+': '+(Array.isArray(node[k])?node[k].join(', '):node[k]); }).join('\n');
+      out.push({title:tk?String(node[tk]):(path||'Objeto'), text:body||String(node[tk])}); return;
+    }
+    keys.forEach(function(k){ walk(node[k], path?path+' › '+human(k):human(k)); });
+  })(data,'');
+  return out;
+}
+
+/* --- Índice en memoria --- */
+function indexBlock(b){
+  var all=b.title+'\n'+b.text;
+  b.n=norm(all);
+  b.nw=' '+words(all).join(' ')+' ';   // palabras exactas normalizadas, para coincidencia literal
+  var st=contentStems(all);
+  b.len=st.length||1;
+  b.tf=new Map(); st.forEach(function(s){ b.tf.set(s,(b.tf.get(s)||0)+1); });
+  b.u=Array.from(b.tf.keys());
+  b.concepts=new Set(conceptsIn(b.n,b.u).map(function(c){ return c.key; }));
+  b.tu=contentStems(b.title);
+  b.tconcepts=new Set(conceptsIn(norm(b.title),b.tu).map(function(c){ return c.key; }));
+  return b;
+}
+function rebuild(){ KB.avgdl=KB.blocks.reduce(function(a,b){ return a+b.len; },0)/(KB.blocks.length||1); }
+
+/* --- Base local persistente (IndexedDB, solo en este navegador) ---
+   sources  : fuentes con sus bloques ya enmascarados   {id:'archivo:nombre', name, kind, ext, masked, updated, blocks:[{title,text}]}
+   synonyms : sinónimos aprendidos                        {id:'raices de la expresion', from, to, created}
+   boosts   : refuerzos «respuesta útil»                  {id:'claveBloque|unidad', w}
+   answers  : respuestas modelo verificadas               {id, q, units:[...], text, created}
+   Nada sale del navegador; antes de guardar cualquier texto se ocultan DNI/NIE, emails, teléfonos e IBAN. */
+var DB=null, DB_STATE='connecting';
+var STORES=['sources','synonyms','boosts','answers'];
+var LEARN={syn:[],boosts:new Map(),answers:[]};
+function hash(s){ var h=0x811c9dc5; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(36); }
+function idbOpen(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB) return rej(new Error('IndexedDB no disponible'));
+    var r; try{ r=indexedDB.open('copiloto-seguros',1); }catch(e){ return rej(e); }
+    r.onupgradeneeded=function(){ var d=r.result; STORES.forEach(function(s){ if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:'id'}); }); };
+    r.onsuccess=function(){ res(r.result); };
+    r.onerror=function(){ rej(r.error); };
+  });
+}
+function idb(stores,mode,fn){
+  return new Promise(function(res,rej){
+    if(!DB) return res(null);
+    var t; try{ t=DB.transaction(stores,mode); }catch(e){ return rej(e); }
+    var out=fn(t);
+    t.oncomplete=function(){ res(out && typeof out==='object' && 'result' in out ? out.result : null); };
+    t.onerror=t.onabort=function(){ rej(t.error); };
+  });
+}
+function dbAll(store){ return idb([store],'readonly',function(t){ return t.objectStore(store).getAll(); }); }
+function dbPut(store,objs){ objs=[].concat(objs); return idb([store],'readwrite',function(t){ var s=t.objectStore(store); objs.forEach(function(o){ s.put(o); }); }); }
+function dbDel(store,ids){ ids=[].concat(ids); return idb([store],'readwrite',function(t){ var s=t.objectStore(store); ids.forEach(function(id){ s.delete(id); }); }); }
+function dbClearAll(){ return idb(STORES,'readwrite',function(t){ STORES.forEach(function(s){ t.objectStore(s).clear(); }); }); }
+function dbFail(e){ toast('No se pudo guardar en la base local ('+((e&&e.name)||'error')+'). Lo cargado sigue disponible mientras la página esté abierta.'); }
+function sortSyn(){ LEARN.syn.sort(function(a,b){ return b.id.split(' ').length-a.id.split(' ').length; }); }
+
+function parseBlocks(ext,text){
+  var raw = ext==='csv' ? csvBlocks(text) : ext==='json' ? (jsonBlocks(text)||splitText(text)) : splitText(text);
+  var masked=0;
+  raw=raw.map(function(b){
+    var t=maskPII(String(b.text||'')), ti=maskPII(String(b.title||'')); masked+=t.n+ti.n;
+    return {title:ti.s,text:t.s};
+  }).filter(function(b){ return b.text.trim(); });
+  return {blocks:raw,masked:masked};
+}
+// Carga un registro (de disco o recién creado) en el índice en memoria
+function loadRecord(rec){
+  removeSourceMem(rec.id);
+  KB.sources.push({id:rec.id,name:rec.name,kind:rec.kind,ext:rec.ext,count:rec.blocks.length,masked:rec.masked||0,updated:rec.updated});
+  rec.blocks.forEach(function(b,i){
+    var title=b.title||(rec.kind==='nota'?rec.name:'Bloque '+(i+1));
+    // La clave depende del contenido: si se vuelve a subir el archivo, los bloques sin cambios conservan sus refuerzos
+    KB.blocks.push(indexBlock({src:rec.id,srcName:rec.name,kind:rec.kind,ext:rec.ext,title:title,text:b.text,key:hash(rec.name+'\n'+title+'\n'+b.text)}));
+  });
+}
+function addSource(name,ext,kind,text){
+  var p=parseBlocks(ext,text);
+  if(!p.blocks.length) return {ok:false,why:'sin texto útil'};
+  var id=kind+':'+name, prev=KB.sources.filter(function(s){ return s.id===id; })[0];
+  if(KB.blocks.length-(prev?prev.count:0)+p.blocks.length>MAX_BLOCKS) return {ok:false,why:'la base supera el máximo de '+MAX_BLOCKS+' bloques'};
+  var rec={id:id,name:name,kind:kind,ext:ext,masked:p.masked,updated:Date.now(),blocks:p.blocks};
+  loadRecord(rec);                          // mismo nombre → se sustituyen sus bloques, sin duplicar
+  dbPut('sources',rec).catch(dbFail);
+  return {ok:true,count:p.blocks.length,masked:p.masked,replaced:!!prev};
+}
+function removeSourceMem(id){
+  KB.sources=KB.sources.filter(function(s){ return s.id!==id; });
+  KB.blocks=KB.blocks.filter(function(b){ return b.src!==id; });
+}
+function removeSource(id){ removeSourceMem(id); dbDel('sources',id).catch(dbFail); }
+function topDocWords(){
+  var df=new Map();
+  KB.blocks.forEach(function(b){ new Set(b.nw.trim().split(' ')).forEach(function(w){ if(w.length>=5 && !STOP.has(w) && !/\d/.test(w)) df.set(w,(df.get(w)||0)+1); }); });
+  return Array.from(df.entries()).sort(function(a,b){ return b[1]-a[1]; }).slice(0,80).map(function(x){ return x[0]; });
+}
+function kbChanged(){ rebuild(); KB.top=topDocWords(); renderKB(); if(lastQ) ask(lastQ); }
+function initDB(){
+  idbOpen().then(function(d){
+    DB=d; DB_STATE='active';
+    d.onversionchange=function(){ d.close(); DB=null; DB_STATE='off'; renderKB(); };
+    return Promise.all(STORES.map(dbAll));
+  }).then(function(r){
+    (r[0]||[]).sort(function(a,b){ return (a.updated||0)-(b.updated||0); }).forEach(loadRecord);
+    LEARN.syn=r[1]||[]; sortSyn();
+    LEARN.boosts=new Map((r[2]||[]).map(function(x){ return [x.id,x.w]; }));
+    LEARN.answers=r[3]||[];
+    kbChanged();
+  }).catch(function(){ DB=null; DB_STATE='off'; renderKB(); });
+}
+
+function readFile(file){
+  return file.text().then(function(t){
+    if(t.indexOf('�')<0) return t;
+    return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.onerror=rej; r.readAsText(file,'windows-1252'); });
+  }).then(function(t){ return t.replace(/^﻿/,''); });
+}
+function addFiles(list){
+  var files=Array.prototype.slice.call(list), added=0, replaced=0, blocks=0, masked=0, skipped=[], knowledge=0;
+  var chain=Promise.resolve();
+  files.forEach(function(f){
+    chain=chain.then(function(){
+      var ext=(f.name.split('.').pop()||'').toLowerCase();
+      if(EXTS.indexOf(ext)<0){ skipped.push(f.name+' (formato no admitido)'); return; }
+      if(f.size>MAX_FILE){ skipped.push(f.name+' (más de 5 MB)'); return; }
+      return readFile(f).then(function(text){
+        if(ext==='json'){ // un respaldo exportado se importa como conocimiento, no como condicionado
+          try{ var j=JSON.parse(text); if(j && j.tipo===KNOW_TYPE){ if(importKnowledge(j)) knowledge++; return; } }catch(e){}
+        }
+        var r=addSource(f.name,ext,'archivo',text);
+        if(r.ok){ added++; if(r.replaced) replaced++; blocks+=r.count; masked+=r.masked; } else skipped.push(f.name+' ('+r.why+')');
+      },function(){ skipped.push(f.name+' (no se pudo leer)'); });
+    });
+  });
+  return chain.then(function(){
+    kbChanged();
+    if(knowledge && !added && !skipped.length) return;
+    var msg = added ? added+(added===1?' archivo guardado':' archivos guardados')+(replaced?' ('+replaced+' actualizado'+(replaced>1?'s':'')+')':'')+' · '+blocks+' bloques' : 'No se cargó ningún archivo';
+    if(masked) msg+=' · '+masked+' dato(s) personal(es) ocultado(s)';
+    if(skipped.length) msg+=' · Omitidos: '+skipped.join(', ');
+    toast(msg);
+  });
+}
+
+function dbStatText(){
+  if(DB_STATE==='active') return ['on','Base local activa: '+KB.sources.length+(KB.sources.length===1?' fuente':' fuentes')+' · '+NF0.format(KB.blocks.length)+(KB.blocks.length===1?' cláusula guardada':' cláusulas guardadas')];
+  if(DB_STATE==='off') return ['off','Base local no disponible en este navegador: lo cargado solo dura hasta cerrar la página'];
+  return ['','Abriendo base local…'];
+}
+function renderLearn(){
+  var nb=LEARN.boosts.size;
+  $('learnSum').textContent='· '+LEARN.syn.length+(LEARN.syn.length===1?' sinónimo':' sinónimos')+' · '+LEARN.answers.length+(LEARN.answers.length===1?' respuesta':' respuestas')+' · '+nb+(nb===1?' refuerzo':' refuerzos');
+  var h='<div class="lrn-h">Sinónimos aprendidos</div>'+(LEARN.syn.length?'<ul class="lrn-list">'+LEARN.syn.slice().sort(function(a,b){ return a.from<b.from?-1:1; }).map(function(x){
+      return '<li><span>«'+esc(x.from)+'» → «'+esc(x.to)+'»</span><button class="src-x" data-del-syn="'+esc(x.id)+'" aria-label="Olvidar sinónimo '+esc(x.from)+'" title="Olvidar">×</button></li>'; }).join('')+'</ul>'
+      :'<p class="note">Aún no hay sinónimos. Usa «Enseñar sinónimo / regla» bajo una respuesta.</p>');
+  h+='<div class="lrn-h">Respuestas modelo verificadas</div>'+(LEARN.answers.length?'<ul class="lrn-list">'+LEARN.answers.map(function(a){
+      return '<li><span><b>«'+esc(a.q)+'»</b><br><small>'+esc(a.text.length>140?a.text.slice(0,140)+'…':a.text)+'</small></span><button class="src-x" data-del-ans="'+esc(a.id)+'" aria-label="Olvidar respuesta modelo" title="Olvidar">×</button></li>'; }).join('')+'</ul>'
+      :'<p class="note">Aún no hay respuestas modelo.</p>');
+  h+='<div class="lrn-h">Refuerzos «Respuesta útil»</div><p class="note">'+nb+(nb===1?' refuerzo guardado':' refuerzos guardados')+' entre cláusulas y palabras de búsqueda.'+
+     (nb?' <button class="btn-inline" data-forget-boosts>Olvidar refuerzos</button>':'')+'</p>';
+  $('learnList').innerHTML=h;
+}
+function renderKB(){
+  var st=dbStatText(); $('dbStat').className='dbstat '+st[0]; $('dbStat').innerHTML='<span class="dot" aria-hidden="true"></span>'+esc(st[1]);
+  renderLearn();
+  var files=KB.sources.filter(function(s){ return s.kind==='archivo'; }).length, notes=KB.sources.length-files;
+  $('kbStats').innerHTML=
+    '<div class="stat"><b>'+files+'</b>'+(files===1?'archivo':'archivos')+'</div>'+
+    '<div class="stat"><b>'+notes+'</b>'+(notes===1?'nota':'notas')+'</div>'+
+    '<div class="stat"><b>'+NF0.format(KB.blocks.length)+'</b>cláusulas / bloques</div>';
+  $('kbList').innerHTML = KB.sources.length ? KB.sources.map(function(s){
+    return '<li class="src"><span class="src-ico '+(s.kind==='nota'?'nota':'')+'">'+(s.kind==='nota'?'NOTA':esc(s.ext.toUpperCase()))+'</span>'+
+      '<div class="src-t"><div class="src-n" title="'+esc(s.name)+'">'+esc(s.name)+'</div>'+
+      '<div class="src-m">'+s.count+(s.count===1?' bloque':' bloques')+(s.masked?' · '+s.masked+' dato(s) personal(es) ocultado(s)':'')+'</div></div>'+
+      '<button class="src-x" data-rm="'+esc(s.id)+'" aria-label="Quitar '+esc(s.name)+'" title="Quitar de la base">×</button></li>';
+  }).join('') : '<li class="src-empty">Aún no hay condiciones cargadas.</li>';
+  $('kbClear').disabled=!KB.sources.length && !LEARN.syn.length && !LEARN.answers.length && !LEARN.boosts.size;
+  $('t-docs-sub').textContent = KB.blocks.length ? NF0.format(KB.blocks.length)+' bloques cargados · búsqueda local' : 'Carga tus condiciones y resuelve dudas';
+}
+
+/* --- Búsqueda --- */
+/* Sinónimos aprendidos: reescriben la duda antes de analizarla («perro» → «animales domésticos»).
+   Se comparan por raíces, así que también valen plurales y variantes de género. */
+function applySyn(q){
+  var ws=words(q), st=ws.map(stem), out=[], used=[], i=0;
+  while(i<ws.length){
+    var hit=null;
+    for(var k=0;k<LEARN.syn.length && !hit;k++){
+      var ts=LEARN.syn[k].id.split(' ');
+      if(ts.every(function(t,j){ return st[i+j]===t; })) hit=LEARN.syn[k];
+    }
+    if(hit){ out.push(hit.to); if(used.indexOf(hit)<0) used.push(hit); i+=hit.id.split(' ').length; }
+    else { out.push(ws[i]); i++; }
+  }
+  return {text:out.join(' '),used:used};
+}
+function unitId(u){ return u.c ? 'c:'+u.c.key : 's:'+u.s; }
+function analyze(q){
+  var S=applySyn(q), qq=S.text;
+  var n=norm(qq), st=Array.from(new Set(contentStems(qq)));
+  var cs=conceptsIn(n,st);
+  var left=st.filter(function(s){
+    return !cs.some(function(c){ return c.st.some(function(t){ return stemMatch(s,t)||stemMatch(t,s); }) || c.ps.indexOf(s)>=0; });
+  });
+  var hl=left.concat.apply(left,cs.map(function(c){ return c.st.concat(c.ps); })).filter(function(s){ return s.length>=3; });
+  var raw=words(qq), exact=raw.filter(function(w){ return w.length>=3 && !STOP.has(w); }), pairs=[];
+  for(var i=0;i<raw.length-1;i++){ if(!(STOP.has(raw[i])&&STOP.has(raw[i+1]))) pairs.push(raw[i]+' '+raw[i+1]); }
+  return {q:q,rewritten:qq,syn:S.used,cs:cs,left:left,exact:exact,pairs:pairs,
+    units:cs.map(function(c){ return {c:c}; }).concat(left.map(function(s){ return {s:s}; })),hl:hl};
+}
+/* Puntuación combinada: (1) conceptos base + sinónimos aprendidos, (2) raíces en español (BM25 con
+   coincidencia parcial), (3) palabras y pares de palabras exactos, (4) refuerzos «respuesta útil». */
+function search(q){
+  var A=analyze(q);
+  if(!A.units.length) return {A:A,status:'vague',hits:[]};
+  if(!KB.blocks.length) return {A:A,status:'nodocs',hits:[]};
+  var N=KB.blocks.length, df={};
+  A.left.forEach(function(s){ df[s]=KB.blocks.filter(function(b){ return b.u.some(function(k){ return stemMatch(k,s); }); }).length; });
+  var hits=[];
+  KB.blocks.forEach(function(b){
+    var score=0, ok=0, matched=0, inTitle=0, bw=0;
+    A.units.forEach(function(u){
+      var w=LEARN.boosts.get(b.key+'|'+unitId(u))||0, hit=false;
+      if(u.c){
+        if(b.concepts.has(u.c.key)){
+          hit=true; var occ=0;
+          b.tf.forEach(function(v,k){ if(u.c.st.some(function(t){ return stemMatch(k,t); })) occ+=v; });
+          score+=3+0.6*Math.min(occ,5);
+          if(b.tconcepts.has(u.c.key)) inTitle++;
+        }
+      } else {
+        var tf=0; b.tf.forEach(function(v,k){ if(stemMatch(k,u.s)) tf+=v; });
+        if(tf){
+          hit=true;
+          var idf=Math.log(1+(N-df[u.s]+0.5)/(df[u.s]+0.5));
+          score+=idf*(tf*2.2)/(tf+1.2*(0.25+0.75*b.len/KB.avgdl));
+          if(b.tu.some(function(k){ return stemMatch(k,u.s); })) inTitle++;
+        }
+      }
+      if(hit) matched++;
+      if(hit||w) ok++;                        // un refuerzo cuenta como coincidencia aprendida
+      bw+=Math.min(w,5);
+    });
+    if(!matched) return;                     // un refuerzo solo no basta: la cláusula debe tratar algo de la duda
+    var ex=A.exact.filter(function(w){ return b.nw.indexOf(' '+w+' ')>=0; }).length;
+    var px=A.pairs.filter(function(p){ return b.nw.indexOf(' '+p+' ')>=0; }).length;
+    score+=inTitle*1.5 + ex*0.4 + px*1.2 + bw*2;
+    hits.push({b:b,score:score,cov:ok/A.units.length,bw:bw});
+  });
+  hits.sort(function(x,y){ return y.score*(0.4+y.cov)-x.score*(0.4+x.cov); });
+  var best=hits[0];
+  var status=!best?'none':best.cov>=0.5?'clear':'partial';
+  // Si un término concreto no aparece en NINGÚN documento (ni está reforzado), no se da por resuelta
+  var missing=A.left.filter(function(s){ return df[s]===0 && !(best && LEARN.boosts.get(best.b.key+'|s:'+s)); });
+  if(status==='clear' && missing.length) status='partial';
+  A.missing=missing;
+  return {A:A,status:status,hits:hits,learned:!!(best&&best.bw)};
+}
+function findModel(A){
+  var ids=A.units.map(unitId), best=null, bs=0;
+  LEARN.answers.forEach(function(a){
+    var inter=a.units.filter(function(x){ return ids.indexOf(x)>=0; }).length;
+    var j=inter/uniq(a.units.concat(ids)).length;
+    if(inter && j>=0.6 && j>bs){ bs=j; best=a; }
+  });
+  return best;
+}
+function unitsIn(text,A){
+  var n=norm(text), st=contentStems(text), cs=conceptsIn(n,st).map(function(c){ return c.key; });
+  return A.units.filter(function(u){ return u.c ? cs.indexOf(u.c.key)>=0 : st.some(function(k){ return stemMatch(k,u.s); }); }).length;
+}
+function sentencesOf(t){
+  return t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡•(\d])|\n+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length>2; });
+}
+function pickSentences(b,A){
+  var ss=sentencesOf(b.text).map(function(s,i){ return {s:s,i:i,k:unitsIn(s,A)}; });
+  if(b.text.length<=280) return ss.map(function(x){ return x.s; });   // bloque corto (p. ej. fila CSV): se cita entero
+  var top=ss.filter(function(x){ return x.k>0; }).sort(function(a,c){ return c.k-a.k||a.i-c.i; }).slice(0,3).sort(function(a,c){ return a.i-c.i; });
+  if(!top.length) top=ss.slice(0,2);
+  return top.map(function(x){ return x.s.length>420 ? x.s.slice(0,417)+'…' : x.s; });
+}
+var RE_MONEY=/\b\d+(?:[.\s]\d{3})*(?:,\d+)?\s?(?:€|euros?\b)/gi;
+var RE_PCT=/\b\d+(?:,\d+)?\s?%/g;
+var RE_DUR=/\b(?:\d+|un|una|dos|tres|cuatro|seis|doce)\s+(?:d[ií]as?|mes(?:es)?|años?|horas?)(?:\s+(?:naturales|consecutivos|h[aá]biles))?/gi;
+function uniq(a){ return a.filter(function(x,i){ return a.indexOf(x)===i; }); }
+function extractFacts(t){
+  var money=uniq((t.match(RE_MONEY)||[]).map(function(s){ return s.replace(/\s+/g,' ').replace(/euros?$/i,'€'); }));
+  var pct=uniq(t.match(RE_PCT)||[]), dur=uniq(t.match(RE_DUR)||[]);
+  var chips=money.map(function(v){ return ['Importe',v]; }).concat(pct.map(function(v){ return ['Porcentaje',v]; }),dur.map(function(v){ return ['Plazo',v]; })).slice(0,6);
+  return {money:money,pct:pct,dur:dur,chips:chips};
+}
+function plainLines(A,sents,facts){
+  var cs=A.cs, L=[], txt=norm(sents.join(' '));
+  var has=function(k){ return cs.some(function(c){ return c.key===k; }); };
+  // Frases ordenadas por relevancia: cada dato se toma de la frase que mejor responde a la duda
+  var ranked=sents.map(function(s,i){ return {s:s,i:i,k:unitsIn(s,A)}; })
+    .sort(function(a,b){ return b.k-a.k||a.i-b.i; }).map(function(x){ return x.s; });
+  function first(re){ for(var i=0;i<ranked.length;i++){ if(re.test(norm(ranked[i]))) return ranked[i]; } return null; }
+  var neg=/\bno (se )?(cubre|cubren|incluye|incluyen|garantiza|quedan? cubiert)|\bexcluid|\bexclusion|\bsalvo\b|\bexcepto\b/.test(txt);
+  if(has('franquicia')){
+    var fs=first(/franquicia|deducible/);
+    var fAll=sents.filter(function(s){ return /franquicia|deducible/.test(norm(s)); });
+    if(fAll.length>1){
+      L.push('La franquicia no es igual en todos los casos: depende de la modalidad o de la garantía que tengas contratada.');
+      fs=null;
+    }
+    if(fs){
+      if(/sin franquicia|no se aplica(ra)? (ninguna )?franquicia|franquicia:? 0 ?(€|euros)|franquicia de 0\b/.test(norm(fs))) L.push('Aquí no se aplica franquicia: no se descuenta ningún importe fijo de la indemnización.');
+      else { var fm=fs.match(RE_MONEY); if(fm) L.push('En cada siniestro, los primeros '+fm[0]+' corren de tu cuenta: es la franquicia.'); }
+    }
+  }
+  if(has('carencia')||has('parto')||has('hospital')){
+    var cs2=first(/carencia|periodo de espera|plazo de espera/);
+    if(cs2){
+      if(/\bno (tiene|tienen|tendra|existe|existen|hay|se aplica|se aplican)\b[^.]*carencia|sin (periodos? de )?carencia/.test(norm(cs2))) L.push('No hay periodo de espera: la cobertura funciona desde la fecha de efecto.');
+      else { var cd=cs2.match(RE_DUR); if(cd) L.push('Hay que esperar '+cd[0]+' desde el alta para poder usar esta cobertura.'); }
+    }
+  }
+  if(!has('franquicia') && facts.money.length && cs.some(function(c){ return ['capital','robo','esteticos','cristales','agua','juridica','extranjero','asistencia','rc'].indexOf(c.key)>=0; }))
+    L.push('La condición fija estos importes: '+facts.money.join(' / ')+'.');
+  if(has('extranjero') && (facts.pct.length||facts.dur.length)) L.push('Fuera de España aplica con estos límites: '+facts.pct.concat(facts.dur).join(', ')+'.');
+  if(/denuncia/.test(txt)){ var ds=first(/denuncia/), dm=ds&&ds.match(RE_DUR), dd=dm&&dm[0]; L.push('Hay que presentar denuncia'+(dd?' en un plazo de '+dd:'')+'.'); }
+  var NEG='Incluye excepciones o exclusiones, así que conviene leer la condición completa antes de dar nada por cubierto.';
+  if(neg) L.push(NEG);
+  if(!L.length) L.push(facts.chips.length ? 'Los datos clave son: '+facts.chips.map(function(c){ return c[1]; }).join(' · ')+'.' : 'La condición no fija importes ni plazos concretos; lo mejor es leerla tal cual.');
+  // Si no hay un dato concreto (franquicia, carencia, límites fuera, denuncia), la primera frase es
+  // la idea central de la propia condición: qué cubre, con sus palabras.
+  var specific=has('franquicia')||has('carencia')||has('parto')||has('hospital')||has('extranjero')||/denuncia/.test(txt);
+  if(!specific && ranked[0] && ranked[0].length<=260) L.unshift(/[.!?…]$/.test(ranked[0])?ranked[0]:ranked[0]+'.');
+  // Claridad primero: como máximo 2 frases, y si hay exclusiones, siempre entre ellas
+  var ni=L.indexOf(NEG); if(ni>1){ L.splice(ni,1); L.splice(1,0,NEG); }
+  return L.slice(0,2);
+}
+
+/* --- Guía general (sin documentos o sin coincidencia): SIEMPRE marcada como pendiente --- */
+var GUIDE={
+  carencia:'En salud es habitual que algunas coberturas (parto, hospitalización, intervenciones o pruebas especiales) tengan carencias de varios meses desde el alta, mientras que urgencias y consultas no suelen tenerlas. En hogar normalmente no hay carencias.',
+  franquicia:'La franquicia es la parte de cada siniestro que paga el propio cliente. Hay que confirmar el importe, si es fija o un porcentaje y a qué garantías se aplica.',
+  agua:'Lo habitual es cubrir los daños por escapes accidentales de agua y, con un límite, la localización y reparación de la avería. Las humedades por falta de mantenimiento o filtraciones lentas suelen estar excluidas.',
+  robo:'El robo suele exigir fuerza o violencia y denuncia en un plazo corto. El hurto (sin fuerza), las joyas y el robo fuera de la vivienda suelen tener límites propios más bajos.',
+  extranjero:'En salud, la asistencia en el extranjero suele limitarse a urgencias en viajes de duración limitada y con un tope por asegurado. En hogar, los bienes trasladados temporalmente suelen cubrirse con un porcentaje del contenido y un máximo de días.',
+  capital:'El continente se asegura por el valor de reconstrucción (no el de mercado) y el contenido por su valor de reposición. Si el capital es inferior al real, se aplica la regla proporcional.',
+  cristales:'Suele cubrirse la rotura accidental de cristales, espejos y, a veces, vitrocerámica, con un límite por siniestro. Conviene comprobar si hay franquicia.',
+  esteticos:'Tras un siniestro cubierto, los daños estéticos sirven para que la estancia quede uniforme (azulejos, pintura, suelos) hasta un límite por siniestro que varía mucho entre pólizas.',
+  juridica:'La defensa jurídica suele cubrir honorarios de abogado y procurador hasta un límite. La protección antiocupación puede ser una garantía aparte.',
+  copago:'El copago es un importe fijo por cada acto médico. Hay que confirmar el importe por consulta o prueba y si existe un tope anual.',
+  exclusion:'Todas las pólizas tienen exclusiones (por ejemplo, daños intencionados, falta de mantenimiento o enfermedades previas no declaradas). Están en las condiciones generales.',
+  preexist:'Las enfermedades previas no declaradas en el cuestionario de salud suelen quedar excluidas. Hay que revisar qué se declaró al contratar.',
+  parto:'En salud, el parto suele tener una carencia de varios meses. Confirma el plazo exacto y si incluye la cobertura del recién nacido.',
+  invalidez:'Hay que distinguir entre invalidez permanente absoluta (para cualquier trabajo) y total (para la profesión habitual). Confirma cuál cubre la póliza y con qué capital.',
+  fallecimiento:'Se paga el capital asegurado a los beneficiarios designados. Revisa las exclusiones de los primeros meses y que los beneficiarios estén actualizados.',
+  rc:'La responsabilidad civil cubre los daños que el asegurado cause a terceros (por ejemplo, una fuga que afecte al vecino) hasta el límite contratado.',
+  dental:'Muchas pólizas de salud incluyen servicios dentales básicos y precios especiales en tratamientos; los tratamientos complejos suelen tener coste según baremo.',
+  urgencia:'Las urgencias suelen estar cubiertas desde el primer día, sin carencia, en los centros del cuadro médico.',
+  asistencia:'El servicio de manitas o de reparaciones urgentes suele incluir un número limitado de horas o servicios al año; la mano de obra puede estar incluida y los materiales no.',
+  hospital:'La hospitalización y las intervenciones suelen tener carencia de varios meses, salvo urgencia o accidente.'
+};
+var GUIDE_DEFAULT='Responde a la duda con las condiciones generales y particulares del producto delante. Si no las tienes, comprométete a confirmarla por escrito antes de que el cliente decida.';
+function guideItems(A){
+  var g=A.cs.filter(function(c){ return GUIDE[c.key]; }).slice(0,3).map(function(c){ return [c.label,GUIDE[c.key]]; });
+  return g.length ? g : [['Cómo proceder',GUIDE_DEFAULT]];
+}
+function pendingBlock(A,C){
+  var g=guideItems(A);
+  // La pauta por defecto es una instrucción interna para el gestor: nunca va al correo del cliente
+  if(g[0][1]!==GUIDE_DEFAULT){
+    C.push('','Como referencia general, y pendiente de confirmar en las condiciones de su póliza:');
+    g.forEach(function(x){ C.push('- '+x[0]+': '+x[1]); });
+  }
+  return '<div class="pending"><span class="ptag">Pendiente de confirmar en condiciones</span>'+
+    g.map(function(x){ return '<p><b>'+esc(x[0])+':</b> '+esc(x[1])+'</p>'; }).join('')+
+    '<p style="font-size:.78rem">Guía general del mercado, no extraída de tus documentos. No la presentes al cliente como condición de su póliza.</p></div>';
+}
+
+/* --- Enfoque de valor y cierre consultivo ---
+   Cada entrada: [pantalla (tú, cercano), correo (usted)]. Tono de asesor, nunca de venta agresiva:
+   una frase sobre el impacto práctico y una pregunta abierta, sin urgencias ni promesas. */
+var VALUE={
+  franquicia:['Saber la franquicia de antemano evita sorpresas: es lo que saldría de tu bolsillo en cada parte, y con dos o tres al año se nota.',
+              'Conocer la franquicia de antemano evita sorpresas: es el importe que asumiría usted en cada siniestro, y con varios al año se nota.'],
+  carencia:['Tenerlo claro desde el principio te permite planificar: si se acerca un tratamiento o un cambio en la familia, interesa que el plazo ya esté corriendo.',
+            'Tenerlo claro desde el principio le permite planificar: si se acerca un tratamiento o un cambio familiar, interesa que el plazo ya esté corriendo.'],
+  parto:['Si la familia puede crecer, lo práctico es que el plazo de espera empiece a contar cuanto antes para llegar con todo cubierto.',
+         'Si la familia puede crecer, lo práctico es que el plazo de espera empiece a contar cuanto antes para llegar con todo cubierto.'],
+  hospital:['Un ingreso o una intervención es justo cuando menos apetece estar pendiente de plazos o de gastos que no esperabas.',
+            'Un ingreso o una intervención es precisamente el momento en que menos conviene estar pendiente de plazos o gastos imprevistos.'],
+  agua:['Las fugas son de los partes más habituales en casa, y lo caro no suele ser la tubería sino suelos, paredes o el piso de abajo.',
+        'Los daños por agua son de los siniestros más habituales en una vivienda, y lo costoso no suele ser la tubería sino suelos, paredes o la vivienda inferior.'],
+  robo:['Los límites por objeto y por hurto marcan cuánto recuperarías de verdad si te falta algo de valor.',
+        'Los límites por objeto y por hurto determinan cuánto recuperaría realmente si le faltara algo de valor.'],
+  extranjero:['Si viajas, saber hasta dónde llega la cobertura fuera evita tener que adelantar gastos en el peor momento.',
+              'Si viaja, saber hasta dónde llega la cobertura fuera de España evita tener que adelantar gastos en un mal momento.'],
+  capital:['Un capital ajustado al valor real es lo que hace que, si pasa algo, cobres lo que de verdad cuesta reponerlo y no solo una parte.',
+           'Un capital ajustado al valor real es lo que garantiza que, ante un siniestro, reciba lo que de verdad cuesta reponerlo y no solo una parte.'],
+  cristales:['Es un percance pequeño pero frecuente; tenerlo claro evita gastos sueltos que nadie espera.',
+             'Es un percance pequeño pero frecuente; tenerlo claro evita gastos imprevistos.'],
+  esteticos:['Después de una reparación, que todo quede igual que antes es la diferencia entre un arreglo y un parche.',
+             'Tras una reparación, que todo quede como estaba es la diferencia entre un arreglo y un parche.'],
+  juridica:['Un conflicto con un vecino o con la vivienda puede salir caro solo en abogados; tenerlo resuelto da mucha tranquilidad.',
+            'Un conflicto con un vecino o relacionado con la vivienda puede resultar costoso solo en honorarios; tenerlo resuelto aporta mucha tranquilidad.'],
+  copago:['Los copagos parecen pequeños, pero a lo largo del año suman, sobre todo si en casa se va a menudo al médico.',
+          'Los copagos parecen pequeños, pero a lo largo del año suman, sobre todo con un uso frecuente.'],
+  exclusion:['Saber lo que no entra es tan útil como saber lo que sí: evita dar por cubierto algo que luego no lo está.',
+             'Conocer lo que no está incluido es tan útil como saber lo que sí: evita dar por cubierto algo que luego no lo está.'],
+  preexist:['Tener bien declarada tu salud al contratar es lo que evita discusiones justo cuando necesitas usar el seguro.',
+            'Una declaración de salud correcta al contratar es lo que evita discrepancias justo cuando necesita utilizar el seguro.'],
+  invalidez:['Esta garantía protege tus ingresos si no pudieras volver a trabajar, que suele ser el golpe económico más duro para una familia.',
+             'Esta garantía protege sus ingresos si no pudiera volver a trabajar, que suele ser el impacto económico más fuerte para una familia.'],
+  fallecimiento:['Lo importante es que el capital y los beneficiarios reflejen tu situación de hoy, para que la protección llegue a quien tú quieres y en la cantidad que necesitan.',
+                 'Lo importante es que el capital y los beneficiarios reflejen su situación actual, para que la protección llegue a quien usted desea y en la cuantía necesaria.'],
+  rc:['Cuando el daño afecta a un vecino, la reclamación puede costar más que el propio arreglo en tu casa.',
+      'Cuando el daño afecta a un tercero, la reclamación puede superar el coste del propio arreglo en su vivienda.'],
+  dental:['El dentista es de los gastos de salud más habituales; saber qué entra ayuda a planificar los tratamientos de la familia.',
+          'El dentista es uno de los gastos de salud más habituales; saber qué está incluido ayuda a planificar los tratamientos de la familia.'],
+  urgencia:['Saber que una urgencia está cubierta da tranquilidad cuando no hay tiempo para mirar condiciones.',
+            'Saber que una urgencia está cubierta aporta tranquilidad cuando no hay tiempo para revisar condiciones.'],
+  asistencia:['Las pequeñas reparaciones de casa suman mucho al cabo del año; tenerlas cubiertas ahorra llamadas y facturas sueltas.',
+              'Las pequeñas reparaciones del hogar suman mucho a lo largo del año; tenerlas cubiertas ahorra gestiones y facturas sueltas.'],
+  _:['Tener claras estas condiciones ahora evita sorpresas el día que haga falta usar el seguro.',
+     'Tener claras estas condiciones ahora evita sorpresas el día que necesite utilizar el seguro.']
+};
+var BRIDGE={
+  franquicia:['¿Quieres que miremos cómo quedaría tu caso con una franquicia más baja o sin ella?',
+              'Si lo desea, podemos ver cómo quedaría su caso con una franquicia más baja o sin ella.'],
+  carencia:['¿Te parece que revisemos si estos plazos encajan con lo que tienes previsto para los próximos meses?',
+            'Si le parece, podemos revisar si estos plazos encajan con lo que tiene previsto para los próximos meses.'],
+  agua:['Si quieres, comparamos estos límites con los de tu póliza actual para ver si estás bien cubierto.',
+        'Si lo desea, podemos comparar estos límites con los de su póliza actual para comprobar que está bien cubierto.'],
+  robo:['¿Te parece que repasemos si estos límites encajan con lo que tienes hoy en casa?',
+        'Si le parece, podemos repasar si estos límites encajan con lo que tiene hoy en su vivienda.'],
+  extranjero:['¿Sueles viajar? Podemos comprobar juntos si esta cobertura se ajusta a tus planes.',
+              'Si viaja con frecuencia, podemos comprobar juntos si esta cobertura se ajusta a sus planes.'],
+  capital:['Si quieres, revisamos juntos si los capitales siguen encajando con tu vivienda y con lo que tienes hoy.',
+           'Si lo desea, podemos revisar juntos si los capitales siguen ajustados a su vivienda y a sus bienes actuales.'],
+  juridica:['¿Quieres que comprobemos si tu póliza actual incluye algo parecido y con qué límite?',
+            'Si lo desea, podemos comprobar si su póliza actual incluye algo similar y con qué límite.'],
+  copago:['Si quieres, calculamos cuánto supondría con el uso que hacéis en casa.',
+          'Si lo desea, podemos calcular cuánto supondría con el uso habitual de su familia.'],
+  exclusion:['¿Hay alguna situación concreta que te preocupe? La miramos juntos con la condición delante.',
+             'Si hay alguna situación concreta que le preocupe, podemos revisarla juntos con la condición delante.'],
+  invalidez:['¿Te parece que revisemos si el capital sigue encajando con tu momento actual: hipoteca, hijos, ingresos?',
+             'Si le parece, podemos revisar si el capital sigue encajando con su momento actual (hipoteca, hijos, ingresos).'],
+  _:['¿Quieres que revisemos si tu cobertura actual encaja con tu momento y veamos cómo quedaría en tu caso?',
+     'Si lo desea, podemos revisar si su cobertura actual encaja con su momento y ver cómo quedaría en su caso.']
+};
+var BRIDGE_ALIAS={parto:'carencia',hospital:'carencia',cristales:'agua',esteticos:'agua',asistencia:'agua',rc:'juridica',
+  dental:'copago',urgencia:'copago',preexist:'exclusion',fallecimiento:'invalidez'};
+var BRIDGE_PENDING=['Lo confirmo en las condiciones y te lo dejo por escrito. Mientras, si quieres, vemos juntos si tu cobertura actual encaja con lo que necesitas.',
+  'Se lo confirmaré por escrito en cuanto lo revise en las condiciones de su producto. Si le parece, mientras tanto podemos repasar juntos si su cobertura actual encaja con lo que necesita.'];
+// Concepto principal de la duda: el más específico que también aparece en la cláusula citada
+function mainConcept(A,b){
+  var c=A.cs.filter(function(x){ return x.key!=='vivienda' && (!b || b.concepts.has(x.key)); });
+  if(!c.length) c=A.cs.filter(function(x){ return x.key!=='vivienda'; });
+  var pref=c.filter(function(x){ return x.key!=='exclusion'; });
+  var k=((pref[0]||c[0])||{key:'_'}).key;
+  // «carencia del parto» o «de una operación»: el mensaje más útil es el del momento vital concreto
+  if(k==='carencia'){ var sp=pref.filter(function(x){ return x.key==='parto'||x.key==='hospital'; })[0]; if(sp) k=sp.key; }
+  return k;
+}
+function valueFor(k){ return VALUE[k]||VALUE._; }
+function bridgeFor(k){ return BRIDGE[k]||BRIDGE[BRIDGE_ALIAS[k]]||BRIDGE._; }
+var ICON_CHAT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+function adviceHTML(sum,val,br){
+  return '<div class="advice">'+
+    (sum?'<div class="adv-row"><span class="adv-k">En pocas palabras</span><p>'+esc(sum)+'</p></div>':'')+
+    (val?'<div class="adv-row"><span class="adv-k">Por qué es importante</span><p>'+esc(val)+'</p></div>':'')+
+    '<div class="adv-bridge">'+ICON_CHAT+'<p>'+esc(br)+'</p></div></div>';
+}
+function ansMail(q,labels,body){
+  return ['Asunto: Su consulta sobre '+(labels.length?labels.join(', ').toLowerCase():'su póliza'),'',
+    'Estimado/a [Nombre del cliente]:','',
+    'Gracias por su consulta: «'+q+'». Le resumo lo que hemos revisado.',''
+  ].concat(body,['',
+    'Esta información es un resumen orientativo y no sustituye a las condiciones generales y particulares de su póliza, que prevalecen en todo caso.','',
+    'Quedo a su disposición para cualquier duda.','',
+    'Un cordial saludo,','[Nombre del gestor]']).join('\n');
+}
+
+/* --- Presentación de la respuesta --- */
+function hi(text,hl){
+  return text.split(/([A-Za-zÀ-ÿ0-9]+)/).map(function(p,i){
+    if(i%2===0) return esc(p).replace(/\n/g,'<br>');
+    var s=stem(norm(p));
+    return (s.length>=3 && hl.some(function(h){ return stemMatch(s,h); })) ? '<mark>'+esc(p)+'</mark>' : esc(p);
+  }).join('');
+}
+function srcLabel(b){
+  var t=b.title && b.title!==b.srcName && b.srcName.indexOf(b.title)<0;
+  return b.srcName+(t?' · '+b.title:'');
+}
+function quoteText(sents){ return sents.map(function(s){ return /[.!?…:;]$/.test(s)?s:s+'.'; }).join(' '); }
+function relLabel(h){ return h.cov>=0.75?'Relevancia alta':h.cov>=0.5?'Relevancia media':'Relevancia baja'; }
+function citesBlock(hits,A,title,openFirst){
+  return '<div class="cites"><h4>'+title+'</h4>'+hits.map(function(h,i){
+    var b=h.b;
+    return '<details class="cite"'+(openFirst&&i===0?' open':'')+'><summary>'+
+      '<span class="src-ico '+(b.kind==='nota'?'nota':'')+'">'+(b.kind==='nota'?'NOTA':esc(b.ext.toUpperCase()))+'</span>'+
+      '<span class="ct">'+esc(srcLabel(b))+'</span>'+
+      '<span class="rel">'+relLabel(h)+'</span></summary>'+
+      '<div class="cite-body">'+hi(b.text,A.hl)+'<div class="cite-act">'+usefulBtn(b.key,'Esta cláusula responde a la duda')+'</div></div></details>';
+  }).join('')+'</div>';
+}
+var PILL={clear:['green','Encontrado en tus condiciones'],partial:['amber','Coincidencia parcial'],none:['red','Sin coincidencias en tus documentos'],
+  nodocs:['grey','Sin condiciones cargadas'],vague:['grey','Duda poco concreta']};
+var ANS_EMPTY='<div class="ans-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
+  'Escribe la duda del cliente o pulsa una pregunta rápida.<br>Solo busco en las condiciones que hayas cargado y nunca invento cláusulas.</div>';
+
+/* --- Aprendizaje local: acciones bajo cada respuesta --- */
+var CUR={A:null,R:null}, usefulDone={};
+function usefulBtn(key,label){
+  var done=usefulDone[lastQ+'|'+key];
+  return '<button class="btn-learn ok" data-useful="'+key+'"'+(done?' disabled':'')+'>'+(done?'✓ Marcada como útil':label)+'</button>';
+}
+function learnBar(R){
+  var top=R.status==='clear' && R.hits[0];
+  return '<div class="learn-bar"><span class="lb-t">¿Te ha servido?</span>'+
+    (top?usefulBtn(top.b.key,'Respuesta útil'):'')+
+    '<button class="btn-learn" data-teach aria-expanded="false">Enseñar sinónimo / regla</button></div>';
+}
+function teachPanel(A,prefill){
+  var qw=uniq(words(maskPII(A.q).s).filter(function(w){ return w.length>=3 && !STOP.has(w); }));
+  var miss=uniq(words(A.q).filter(function(w){ return (A.missing||[]).indexOf(stem(w))>=0; }));
+  var opts=CONCEPTS.map(function(c){ return '<option value="'+esc(c.first)+'">Concepto: '+esc(c.label)+'</option>'; }).join('')+
+    (KB.top||[]).map(function(w){ return '<option value="'+esc(w)+'"></option>'; }).join('');
+  return '<div class="teach" id="teach" hidden>'+
+    '<div class="teach-sec"><b>Enseñar un sinónimo</b>'+
+      '<p class="note">Vincula una palabra que usa el cliente con el término que aparece en tus condiciones o con un concepto. Pulsa una palabra de la duda para usarla.</p>'+
+      (qw.length?'<div class="chips">'+qw.map(function(w){ return '<button type="button" class="chip sm" data-syn-from="'+esc(w)+'">'+esc(w)+'</button>'; }).join('')+'</div>':'')+
+      '<div class="teach-row"><input class="text-in" id="synFrom" maxlength="60" autocomplete="off" placeholder="Palabra del cliente (ej.: perro)" value="'+esc(miss[0]||'')+'" aria-label="Palabra o expresión del cliente">'+
+      '<span class="arrow" aria-hidden="true">→</span>'+
+      '<input class="text-in" id="synTo" list="synTargets" maxlength="60" autocomplete="off" placeholder="Término del documento o concepto" aria-label="Término equivalente en las condiciones"></div>'+
+      '<datalist id="synTargets">'+opts+'</datalist>'+
+      '<button class="btn-primary" data-save-syn>Guardar sinónimo</button></div>'+
+    '<div class="teach-sec"><b>Guardar respuesta modelo verificada</b>'+
+      '<p class="note">Cuando llegue una duda parecida, aparecerá arriba como respuesta verificada y se usará en el borrador de correo. Escríbela como se la dirías al cliente, sin datos personales.</p>'+
+      '<textarea class="text-in" id="modelText" maxlength="1500" aria-label="Respuesta modelo">'+esc(prefill||'')+'</textarea>'+
+      '<button class="btn-primary" data-save-model>Guardar respuesta modelo</button></div>'+
+  '</div>';
+}
+function verifiedHTML(M){
+  return '<div class="verified"><span class="ver-k">✓ Respuesta modelo verificada por ti</span><p>'+esc(M.text).replace(/\n/g,'<br>')+'</p>'+
+    '<small>Guardada el '+new Date(M.created).toLocaleDateString('es-ES')+' para «'+esc(M.q)+'» · <button class="btn-inline" data-del-ans="'+esc(M.id)+'">Olvidar esta respuesta</button></small></div>';
+}
+function markUseful(key){
+  var A=CUR.A; if(!A||!A.units.length) return;
+  var recs=A.units.map(function(u){ var id=key+'|'+unitId(u), w=(LEARN.boosts.get(id)||0)+1; LEARN.boosts.set(id,w); return {id:id,w:w}; });
+  usefulDone[lastQ+'|'+key]=1;
+  dbPut('boosts',recs).catch(dbFail);
+  renderLearn(); ask(lastQ);
+  toast('Anotado: priorizaré esta cláusula en dudas parecidas.');
+}
+function saveSyn(from,to){
+  from=maskPII(String(from||'')).s; to=maskPII(String(to||'')).s;
+  var id=words(from).map(stem).join(' '), toW=words(to).join(' ');
+  if(!id||!toW){ toast('Escribe la palabra del cliente y el término equivalente.'); return; }
+  if(id===words(to).map(stem).join(' ')){ toast('Las dos expresiones son iguales.'); return; }
+  var rec={id:id,from:words(from).join(' '),to:toW,created:Date.now()};
+  LEARN.syn=LEARN.syn.filter(function(s){ return s.id!==id; }).concat(rec); sortSyn();
+  dbPut('synonyms',rec).catch(dbFail);
+  renderLearn(); ask(lastQ);
+  toast('Sinónimo guardado: «'+rec.from+'» → «'+rec.to+'».');
+}
+function saveModel(text){
+  var A=CUR.A; text=maskPII(String(text||'').trim()).s;
+  if(!A||!A.units.length){ toast('Haz primero una consulta concreta.'); return; }
+  if(!text){ toast('Escribe la respuesta modelo.'); return; }
+  var units=A.units.map(unitId), sig=units.slice().sort().join('|');
+  var old=LEARN.answers.filter(function(a){ return a.units.slice().sort().join('|')===sig; });
+  LEARN.answers=LEARN.answers.filter(function(a){ return old.indexOf(a)<0; });
+  var rec={id:'r'+Date.now().toString(36),q:maskPII(lastQ).s,units:units,text:text,created:Date.now()};
+  LEARN.answers.push(rec);
+  if(old.length) dbDel('answers',old.map(function(a){ return a.id; })).catch(dbFail);
+  dbPut('answers',rec).catch(dbFail);
+  renderLearn(); ask(lastQ);
+  toast('Respuesta modelo guardada para dudas parecidas.');
+}
+function forgetAnswer(id){
+  LEARN.answers=LEARN.answers.filter(function(a){ return a.id!==id; });
+  dbDel('answers',id).catch(dbFail); renderLearn(); if(lastQ) ask(lastQ);
+}
+
+function ask(q){
+  q=String(q||'').trim(); lastQ=q;
+  var box=$('ans');
+  if(!q){ box.innerHTML=ANS_EMPTY; lastCopy=''; CUR={A:null,R:null}; return; }
+  var R=search(q), A=R.A, labels=A.cs.filter(function(c){ return c.key!=='vivienda'; }).map(function(c){ return c.label; });
+  var qm=maskPII(q).s;   // por si se ha tecleado algún dato personal en la duda
+  var M=R.status==='vague'?null:findModel(A);
+  CUR={A:A,R:R};
+  var h='<div class="pills"><span class="pill '+PILL[R.status][0]+'">'+PILL[R.status][1]+'</span>'+
+    (M?'<span class="pill teal">Respuesta verificada</span>':'')+(R.learned?'<span class="pill blue">Mejorada con tu aprendizaje</span>':'')+
+    '</div><div class="ans-q">«'+esc(qm)+'»</div>';
+  if(A.syn.length) h+='<p class="syn-note">Sinónimo aprendido aplicado: '+A.syn.map(function(s){ return '«'+esc(s.from)+'» → «'+esc(s.to)+'»'; }).join(', ')+'</p>';
+  if(M) h+=verifiedHTML(M);
+  var C=[], prefill=M?M.text:'', bridgeU='', src='', quote='';
+  if(R.status==='clear'){
+    var b=R.hits[0].b, sents=pickSentences(b,A), facts=extractFacts(sents.join(' '));
+    src=srcLabel(b); quote=quoteText(sents);
+    var lines=plainLines(A,sents,facts);
+    h+='<div class="ans-lead">Lo que dicen tus condiciones'+(labels.length?' sobre <b>'+esc(labels.join(', '))+'</b>':'')+':</div>'+
+       '<blockquote class="ans-quote">'+hi(quote,A.hl)+'<cite>Fuente: '+esc(src)+'</cite></blockquote>';
+    if(facts.chips.length) h+='<div class="facts">'+facts.chips.map(function(c){ return '<span class="fact"><small>'+c[0]+'</small>'+esc(c[1])+'</span>'; }).join('')+'</div>';
+    var mk=mainConcept(A,b), val=valueFor(mk), br=bridgeFor(mk);
+    h+=adviceHTML(lines.join(' '),val[0],br[0]);
+    h+=citesBlock(R.hits.slice(0,4),A,'Cláusulas consultadas (pulsa para ver el texto completo)',false);
+    h+='<p class="note">Respuesta montada con frases literales de las cláusulas cargadas. Revisa la cláusula completa antes de confirmar una cobertura.</p>';
+    if(!prefill) prefill=lines.join(' ');
+    C.push('Según las condiciones consultadas ('+src+'):','«'+quote+'»','',
+      'En pocas palabras: '+(M?M.text:lines.map(usted).join(' ')),'',val[1],'',br[1]);
+  } else if(R.status==='partial'){
+    var miss=uniq(words(q).filter(function(w){ return A.missing.indexOf(stem(w))>=0; }));
+    h+='<div class="ans-lead">No he encontrado una cláusula que responda claramente a esta duda'+
+      (miss.length?' (no aparece <b>«'+esc(miss.join('», «'))+'»</b> en ningún documento cargado)':'')+
+      '. Estas son las más cercanas en tus documentos; revísalas antes de contestar:</div>';
+    h+=citesBlock(R.hits.slice(0,3),A,'Cláusulas más cercanas',true);
+    if(M) C.push(M.text);
+    else { C.push('He revisado las condiciones disponibles y no recogen este punto con suficiente claridad, por lo que prefiero confirmárselo antes de darle una respuesta definitiva.'); h+=pendingBlock(A,C); }
+  } else if(R.status==='none'){
+    h+='<div class="ans-lead">He buscado en <b>'+NF0.format(KB.blocks.length)+' bloques</b> de <b>'+KB.sources.length+(KB.sources.length===1?' fuente':' fuentes')+'</b> y ninguno trata '+
+      (labels.length?'sobre <b>'+esc(labels.join(', '))+'</b>':'esta duda')+'. No voy a inventar una cláusula.</div>';
+    if(M) C.push(M.text);
+    else { C.push('Las condiciones que he consultado no recogen este punto, por lo que prefiero confirmárselo antes de darle una respuesta definitiva.'); h+=pendingBlock(A,C); }
+  } else if(R.status==='nodocs'){
+    h+='<div class="ans-lead">No hay condiciones cargadas, así que no puedo citar ninguna cláusula. Carga el condicionado del producto o añade una nota para obtener una respuesta con fuente.</div>';
+    if(M) C.push(M.text);
+    else { C.push('Quiero confirmárselo con las condiciones de su producto antes de darle una respuesta definitiva.'); h+=pendingBlock(A,C); }
+  } else {
+    h+='<div class="ans-lead">Añade alguna palabra clave a la duda (por ejemplo: franquicia, carencia, robo, agua, extranjero o capital).</div>';
+  }
+  if(R.status==='partial'||R.status==='none'||R.status==='nodocs'){
+    // Sin cláusula clara: no hay frase de valor (no se afirma nada), solo un cierre consultivo honesto
+    h+=adviceHTML('','',BRIDGE_PENDING[0]);
+    C.push('',BRIDGE_PENDING[1]);
+  }
+  if(R.status!=='vague'){
+    h+='<div><button class="btn-sec" data-copy-ans>Copiar borrador de correo (usted)</button></div>';
+    h+=learnBar(R)+teachPanel(A,prefill);
+  }
+  box.innerHTML=h;
+  lastCopy = R.status==='vague' ? '' : ansMail(qm,labels,C);
+}
+
+/* --- Copia portátil del conocimiento (.json) --- */
+var KNOW_TYPE='copiloto-seguros-conocimiento';
+function exportKB(){
+  var d={tipo:KNOW_TYPE,version:1,exportado:new Date().toISOString(),
+    fuentes:KB.sources.map(function(s){ return {name:s.name,kind:s.kind,ext:s.ext,masked:s.masked||0,updated:s.updated||0,
+      blocks:KB.blocks.filter(function(b){ return b.src===s.id; }).map(function(b){ return {title:b.title,text:b.text}; })}; }),
+    sinonimos:LEARN.syn.map(function(x){ return {id:x.id,from:x.from,to:x.to,created:x.created}; }),
+    refuerzos:Array.from(LEARN.boosts,function(e){ return {id:e[0],w:e[1]}; }),
+    respuestas:LEARN.answers.map(function(a){ return {id:a.id,q:a.q,units:a.units,text:a.text,created:a.created}; })};
+  if(!d.fuentes.length && !d.sinonimos.length && !d.respuestas.length && !d.refuerzos.length){ toast('No hay conocimiento que exportar todavía.'); return; }
+  var blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='conocimiento-copiloto-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+  toast('Exportado: '+d.fuentes.length+' fuente(s), '+d.sinonimos.length+' sinónimo(s), '+d.respuestas.length+' respuesta(s).');
+}
+function importKnowledge(d){
+  var nS=0,nY=0,nB=0,nA=0, recs=[], str=function(v,n){ return maskPII(String(v==null?'':v).slice(0,n)).s; };
+  (Array.isArray(d.fuentes)?d.fuentes:[]).forEach(function(f){
+    if(!f||!f.name||!Array.isArray(f.blocks)) return;
+    var kind=f.kind==='nota'?'nota':'archivo', name=str(f.name,200), masked=+f.masked||0;
+    var blocks=f.blocks.map(function(b){ var t=maskPII(String(b&&b.text||'')), ti=maskPII(String(b&&b.title||'')); masked+=t.n+ti.n; return {title:ti.s.slice(0,200),text:t.s}; })
+      .filter(function(b){ return b.text.trim(); });
+    if(!blocks.length) return;
+    var rec={id:kind+':'+name,name:name,kind:kind,ext:String(f.ext||'txt').replace(/[^a-z0-9]/gi,'').slice(0,6)||'txt',masked:masked,updated:+f.updated||Date.now(),blocks:blocks};
+    loadRecord(rec); recs.push(rec); nS++;
+  });
+  var syn=[]; (Array.isArray(d.sinonimos)?d.sinonimos:[]).forEach(function(x){
+    if(!x||!x.from||!x.to) return;
+    var from=words(str(x.from,60)).join(' '), id=words(from).map(stem).join(' '), to=words(str(x.to,60)).join(' ');
+    if(!id||!to) return;
+    var r={id:id,from:from,to:to,created:+x.created||Date.now()};
+    LEARN.syn=LEARN.syn.filter(function(y){ return y.id!==id; }).concat(r); syn.push(r); nY++;
+  });
+  var bst=[]; (Array.isArray(d.refuerzos)?d.refuerzos:[]).forEach(function(x){
+    if(!x||typeof x.id!=='string'||!(+x.w>0)) return;
+    var w=Math.max(LEARN.boosts.get(x.id)||0,Math.min(+x.w,50)); LEARN.boosts.set(x.id,w); bst.push({id:x.id,w:w}); nB++;
+  });
+  var ans=[]; (Array.isArray(d.respuestas)?d.respuestas:[]).forEach(function(x){
+    if(!x||!x.id||!x.text||!Array.isArray(x.units)) return;
+    var r={id:String(x.id).slice(0,40),q:str(x.q,300),units:x.units.map(String).slice(0,30),text:str(x.text,1500),created:+x.created||Date.now()};
+    LEARN.answers=LEARN.answers.filter(function(a){ return a.id!==r.id; }).concat(r); ans.push(r); nA++;
+  });
+  sortSyn();
+  if(recs.length) dbPut('sources',recs).catch(dbFail);
+  if(syn.length) dbPut('synonyms',syn).catch(dbFail);
+  if(bst.length) dbPut('boosts',bst).catch(dbFail);
+  if(ans.length) dbPut('answers',ans).catch(dbFail);
+  kbChanged();
+  toast('Importado: '+nS+' fuente(s), '+nY+' sinónimo(s), '+nB+' refuerzo(s) y '+nA+' respuesta(s).');
+}
+
+/* --- Eventos de la pestaña --- */
+var CHIPS=['¿Tiene carencias?','¿Hay franquicia en daños por agua?','¿Cubre una fuga que afecte al vecino?','¿Qué pasa si me roban en casa?',
+  '¿Estoy cubierto en el extranjero?','¿Qué capitales tengo asegurados?','¿Cubre los daños estéticos?','¿Qué exclusiones tiene?'];
+$('chips').innerHTML=CHIPS.map(function(c){ return '<button type="button" class="chip">'+esc(c)+'</button>'; }).join('');
+$('chips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip'); if(!b) return;
+  $('qText').value=b.textContent; ask(b.textContent);
+});
+$('qForm').addEventListener('submit',function(e){ e.preventDefault(); ask($('qText').value); });
+$('ans').addEventListener('click',function(e){
+  var t=e.target, b;
+  if(t.closest('[data-copy-ans]')){ copyText(lastCopy,'Respuesta copiada.','No se pudo copiar la respuesta.'); return; }
+  if((b=t.closest('[data-useful]'))){ markUseful(b.getAttribute('data-useful')); return; }
+  if((b=t.closest('[data-teach]'))){
+    var p=$('teach'), open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false');
+    if(open) $('synFrom').focus(); return;
+  }
+  if((b=t.closest('[data-syn-from]'))){ $('synFrom').value=b.getAttribute('data-syn-from'); $('synTo').focus(); return; }
+  if(t.closest('[data-save-syn]')){ saveSyn($('synFrom').value,$('synTo').value); return; }
+  if(t.closest('[data-save-model]')){ saveModel($('modelText').value); return; }
+  if((b=t.closest('[data-del-ans]'))){ forgetAnswer(b.getAttribute('data-del-ans')); toast('Respuesta modelo olvidada.'); }
+});
+$('ans').addEventListener('keydown',function(e){
+  if(e.key==='Enter' && (e.target.id==='synFrom'||e.target.id==='synTo')){ e.preventDefault(); saveSyn($('synFrom').value,$('synTo').value); }
+});
+$('learnList').addEventListener('click',function(e){
+  var b;
+  if((b=e.target.closest('[data-del-syn]'))){
+    var id=b.getAttribute('data-del-syn'); LEARN.syn=LEARN.syn.filter(function(x){ return x.id!==id; }); sortSyn();
+    dbDel('synonyms',id).catch(dbFail); renderKB(); if(lastQ) ask(lastQ); toast('Sinónimo olvidado.'); return;
+  }
+  if((b=e.target.closest('[data-del-ans]'))){ forgetAnswer(b.getAttribute('data-del-ans')); renderKB(); toast('Respuesta modelo olvidada.'); return; }
+  if(e.target.closest('[data-forget-boosts]')){
+    LEARN.boosts=new Map(); usefulDone={};
+    idb(['boosts'],'readwrite',function(t){ t.objectStore('boosts').clear(); }).catch(dbFail);
+    renderKB(); if(lastQ) ask(lastQ); toast('Refuerzos olvidados.');
+  }
+});
+$('kbExport').addEventListener('click',exportKB);
+$('kbImport').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  f.text().then(function(t){ var j; try{ j=JSON.parse(t); }catch(err){ toast('El archivo no es un JSON válido.'); return; }
+    if(!j||j.tipo!==KNOW_TYPE){ toast('Este .json no es una exportación de conocimiento del copiloto.'); return; }
+    importKnowledge(j);
+  }).then(function(){ e.target.value=''; });
+});
+$('kbFile').addEventListener('change',function(e){ var fl=e.target.files; if(fl&&fl.length) addFiles(fl).then(function(){ e.target.value=''; }); });
+var drop=$('drop');
+['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+// Evita que soltar un archivo fuera de la zona abra el archivo y haga perder la sesión
+window.addEventListener('dragover',function(e){ e.preventDefault(); });
+window.addEventListener('drop',function(e){
+  e.preventDefault();
+  if(!$('tab-docs').hidden && e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+$('kbList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-rm]'); if(!b) return;
+  removeSource(b.getAttribute('data-rm')); kbChanged(); toast('Fuente quitada de la base.');
+});
+$('noteAdd').addEventListener('click',function(){
+  var t=$('noteText').value.trim(), title=$('noteTitle').value.trim();
+  if(!t){ toast('Escribe primero la nota o regla.'); $('noteText').focus(); return; }
+  var base='Nota: '+(title||t.split('\n')[0].slice(0,48)), name=base, k=2;
+  while(KB.sources.some(function(s){ return s.name===name; })) name=base+' ('+(k++)+')';
+  var r=addSource(name,'nota','nota',(title?'# '+title+'\n':'')+t);
+  if(!r.ok){ toast('No se pudo añadir la nota: '+r.why+'.'); return; }
+  $('noteText').value=''; $('noteTitle').value='';
+  kbChanged();
+  toast('Nota añadida a la base'+(r.masked?' · '+r.masked+' dato(s) personal(es) ocultado(s)':'')+'.');
+});
+var clearTimer=0;
+function disarmClear(){ clearTimeout(clearTimer); clearTimer=0; $('kbClear').classList.remove('armed'); $('kbClear').textContent='Vaciar base de datos'; }
+$('kbClear').addEventListener('click',function(){
+  if(!clearTimer){
+    $('kbClear').classList.add('armed'); $('kbClear').textContent='Pulsa otra vez: se borrarán fuentes, sinónimos, refuerzos y respuestas';
+    clearTimer=setTimeout(disarmClear,4000); return;
+  }
+  disarmClear();
+  KB.sources=[]; KB.blocks=[]; LEARN={syn:[],boosts:new Map(),answers:[]}; usefulDone={};
+  dbClearAll().catch(dbFail);
+  kbChanged();
+  toast('Base de datos local vaciada por completo.');
+});
+
+var SAMPLE=[
+'EJEMPLO FICTICIO · Condiciones de un seguro de hogar (solo para probar la herramienta)','',
+'1. Daños por agua',
+'Se cubren los daños materiales causados por escapes accidentales de agua procedentes de conducciones, depósitos o electrodomésticos de la vivienda, incluidos los daños causados a terceros como los vecinos.',
+'En la modalidad Plus no se aplica franquicia. En la modalidad Básica se aplica una franquicia de 150 € por siniestro.',
+'Se incluyen los gastos de localización y reparación de la avería hasta 600 € por siniestro.',
+'No se cubren las humedades o filtraciones producidas por falta de mantenimiento ni las goteras por defectos de la cubierta.','',
+'2. Rotura de cristales',
+'Se cubre la rotura accidental de cristales, lunas, espejos fijos y vitrocerámica hasta 1.000 € por siniestro, sin franquicia.','',
+'3. Daños estéticos',
+'Tras un siniestro cubierto se garantiza la uniformidad estética de la estancia afectada (azulejos, pintura y suelos) hasta 1.500 € por siniestro en la modalidad Básica y 3.000 € en la modalidad Plus.','',
+'4. Robo y hurto',
+'Se cubre el robo con fuerza en las cosas o violencia en las personas dentro de la vivienda. Es imprescindible presentar denuncia ante la autoridad en un plazo máximo de 72 horas.',
+'Las joyas y objetos de valor quedan cubiertos hasta 3.000 € siempre que se guarden en caja fuerte. El hurto se cubre hasta 300 € por siniestro.','',
+'5. Bienes en el extranjero',
+'El contenido trasladado temporalmente fuera de la vivienda, incluidos los viajes al extranjero, queda cubierto hasta el 10 % del capital de contenido durante un máximo de 90 días consecutivos.','',
+'6. Capitales asegurados',
+'El capital de continente debe corresponder al valor de reconstrucción de la vivienda, no a su valor de mercado. El capital de contenido corresponde al valor de reposición a nuevo del mobiliario y enseres.',
+'Si el capital declarado es inferior al valor real, se aplicará la regla proporcional en la indemnización.','',
+'7. Defensa jurídica y ocupación',
+'Incluye la defensa jurídica en reclamaciones relacionadas con la vivienda y los gastos de abogado y procurador para recuperar la posesión en caso de ocupación ilegal, hasta 3.000 €.','',
+'8. Carencias',
+'Este seguro de hogar no tiene periodos de carencia: las garantías entran en vigor desde la fecha de efecto indicada en las condiciones particulares.'
+].join('\n');
+$('kbSample').addEventListener('click',function(){
+  var r=addSource('EJEMPLO-ficticio-hogar.txt','txt','archivo',SAMPLE);
+  kbChanged(); toast('Ejemplo ficticio cargado: '+r.count+' bloques. No lo uses con clientes reales.');
+});
+renderKB();
+initDB();
+
+function renderAll(){ renderHogar(); renderFamilia(); renderAutonomo(); renderComp(); }
+
+/* Al volver con "Atrás", el navegador podría restaurar valores: se limpian (privacidad) */
+window.addEventListener('pageshow',function(e){ if(e.persisted) resetAll(); });
+resetAll();
+})();
+</script>
+</body>
+</html>
